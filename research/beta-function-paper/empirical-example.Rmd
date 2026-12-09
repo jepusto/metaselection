@@ -4,161 +4,29 @@ output: pdf_document
 bibliography: references.bib
 ---
 
-```{r, echo = F, warning = F, message = F}
-library(metaselection)
-library(metadat)
-library(psymetadata)
-library(metafor)
-library(tidyverse)
-library(here)
-
-dat_ex <- steffens2020
-
-dat_ex <- dat_ex |>
-  rename(esid = es_id, studyid = study_id) |>
-  mutate(
-    d = yi,
-    Va = vi,
-    Var_d = Va,
-    sd_d = sqrt(Var_d),
-    var_d = Var_d,
-    p_onesided = 1 - pnorm(d / sd_d)
-  )
-
-num_studies <- length(unique(dat_ex$studyid))
-num_effects <- length(unique(dat_ex$esid))
-```
-
-To demonstrate the interpretation of the beta-function selection model in practice, we reanalyzed the data from a meta-analysis of leader group prototypicality (the degree to which a leader is perceived to embody a group's shared identity), conducted by @Steffens2021SIT. The meta-analytic sample included findings from `r num_studies` studies with `r num_effects` effects. Approximately half of the studies contributed multiple effects per study, due to either multiple samples or multiple outcomes, leading to dependent effect sizes. Effect sizes were measured as correlations (converted to Fisher’s $z$-scores for analysis), with positive effects indicating that leaders who are seen as more prototypical of their group tend to be more effective.
-
-```{r social-identity-theory-models}
+```{r}
 #| echo: false
 #| warning: false
 #| message: false
-#| cache: true
-
-library(future)
-plan(multisession, workers = 10L)
-R <- 1999L
-set.seed(20260615)
-
-# Unadjusted model
-ex_unadj_mean <- rma.uni(
-  data = dat_ex,
-  yi = d,
-  sei = sd_d,
-  method = "ML"
-) |> 
-  robust(cluster = studyid, clubSandwich = TRUE)
-
-# Beta model
-ex_adj_beta_mean <- selection_model(
-  dat = dat_ex,
-  yi = d,
-  sei = sd_d,
-  pi = p_onesided,
-  cluster = studyid,
-  selection_type = "beta",
-  steps = c(.025,.975),
-  CI_type = "percentile",
-  bootstrap = "two-stage",
-  R = R
-)
-
-
-# One-step model
-ex_adj_step3_mean <- selection_model(
-  dat = dat_ex, 
-  yi = d,
-  sei = sd_d,
-  cluster = studyid,
-  selection_type = "step",
-  steps = 0.025,
-  CI_type = "percentile",
-  bootstrap = "two-stage",
-  R = R
-)
-
-# Two-step model
-ex_adj_step4_mean <- selection_model(
-  dat = dat_ex, 
-  yi = d,
-  sei = sd_d,
-  cluster = studyid,
-  selection_type = "step",
-  steps = c(0.025, .5),
-  CI_type = "percentile",
-  bootstrap = "two-stage",
-  R = R
-)
-
-
-# Unadjusted model - moderator
-
-ex_unadj_mod <- rma.uni(
-  data = dat_ex,
-  yi = d,
-  sei = sd_d,
-  method = "ML",
-  mods = ~ target.leader
-) |>
-  robust(cluster = studyid, clubSandwich = TRUE)
-
-# Beta model - moderator
-ex_adj_beta_mod <- selection_model(
-  dat = dat_ex,
-  yi = d,
-  sei = sd_d,
-  pi = p_onesided,
-  cluster = studyid,
-  mean_mods = ~ target.leader,
-  selection_type = "beta",
-  steps = c(.025,.975),
-  CI_type = "percentile",
-  bootstrap = "two-stage",
-  R = R
-)
-
-# One-step model - moderator
-ex_adj_step3_mod <- selection_model(
-  dat = dat_ex, 
-  yi = d,
-  sei = sd_d,
-  cluster = studyid,
-  mean_mods = ~ target.leader,
-  selection_type = "step",
-  steps = 0.025,
-  CI_type = "percentile",
-  bootstrap = "two-stage",
-  R = R
-)
-
-# Two-step model - moderator
-ex_adj_step4_mod <- selection_model(
-  dat = dat_ex, 
-  yi = d,
-  sei = sd_d,
-  cluster = studyid,
-  mean_mods = ~ target.leader,
-  selection_type = "step",
-  steps = c(0.025, .5),
-  CI_type = "percentile",
-  bootstrap = "two-stage",
-  R = R
-)
-
-plan(sequential)
-
+library(metaselection)
+load(here::here("research","beta-function-paper","empirical-example-fits.Rdata"))
 ```
 
+To demonstrate the interpretation of the beta-function selection model in practice, we reanalyzed the data from a meta-analysis of leader group prototypicality (the degree to which a leader is perceived to embody a group's shared identity) [@Steffens2021SIT]. The meta-analytic sample included findings from `r num_studies` studies with `r num_effects` effects. Approximately half of the studies contributed multiple effects per study, due to either multiple samples or multiple outcomes, leading to dependent effect sizes. Effect sizes were measured as correlations, with positive effects indicating that leaders who are seen as more prototypical of their group tend to be more effective.
+The original analysis used a three-level random effects meta-analysis of raw Pearson correlations and reported an average effect of $r = .38$ with substantial heterogeneity, $\tau_{total} = `r round(sqrt(.032 + .057), 2)`$.
+
 We conducted the analyses using R Version 4.5.3 [@rcoreteam].
+Because the sampling variance of Pearson's $r$ depends on its magnitude, we conducted all analyses after applying Fisher's $z$ transformation to stabilize the variance. 
 We first used the `rma.uni()` function from the `metafor` package to fit a standard random-effects model based on an independent effects working model with random effects for each effect size [@Viechtbauer2010conducting], with standard errors clustered by study. 
 The overall estimate of the average effect using the unadjusted model was `r formatC(ex_unadj_mean$beta, format = "f", digits = 2)`, cluster-robust 95% CI [`r formatC(ex_unadj_mean$ci.lb, format = "f", digits = 2)`, `r formatC(ex_unadj_mean$ci.ub, format = "f", digits = 2)`], significantly different from zero $(p `r format.pval(ex_unadj_mean$pval, digits = 3, eps = 1e-3)`)$. 
 The unadjusted estimate of heterogeneity was $\tau = `r formatC(sqrt(ex_unadj_mean$tau2), format = "f", digits = 2)`$.
 
-To adjust for selective reporting, we used the `selection_model()` function from the `metaselection` package [@metaselection] to fit the beta-density selection model (with default truncation thresholds of $\alpha_1 = .025, \alpha_2 = .975$) and two different step-function selection models---a one-step model ($\alpha_1 = 0.025$) and a two-step model ($\alpha_1 = .025, \alpha_2 = .5$). Consistent with the methods described above, all three selection models were estimated using the PML approach and an independent-effects working model, with two-stage cluster bootstrapping ($B = `r R`$ bootstraps) used to account for dependent effect sizes.
+To adjust for selective reporting, we used the `selection_model()` function from the `metaselection` package [@metaselection] to fit the beta function selection model (with default truncation thresholds of $\alpha_1 = .025, \alpha_2 = .975$) and two different step-function selection models---a one-step model ($\alpha_1 = 0.025$) and a two-step model ($\alpha_1 = .025, \alpha_2 = .5$). Consistent with the methods described above, all three selection models were estimated using the PML approach and an independent-effects working model, with two-stage cluster bootstrapping ($B = `r R`$ bootstraps) used to account for dependent effect sizes.
 
-```{r social-identity-theory-res, tab.pos = "tb", tab.cap="social identity theory meta-analysis"}
+```{r}
+#| label: social-identity-theory-res
+#| tab.pos: tb
+#| tab.cap: Meta-analysis of social identity theory effects
 
 all_res_mean <- 
   bind_rows(
@@ -225,7 +93,7 @@ all_res_table %>%
     table.attr = "tb"
   ) %>%
   kable_styling() %>%
-  add_header_above(c(" ", "Beta density" = 2, "One-step" = 2, "Two-step" = 2)) %>%
+  add_header_above(c(" ", "Beta function" = 2, "One-step" = 2, "Two-step" = 2)) %>%
   pack_rows(index = Specification_group) %>%
   footnote(
     general = c("Est. = estimate; SE = bootstrap standard error; CI = percentile bootstrap confidence interval.")
@@ -235,23 +103,30 @@ all_res_table %>%
 
 The upper panel of Table \@ref(tab:social-identity-theory-res) reports parameter estimates from all three models, along with bootstrap standard errors and 95% confidence intervals.
 Across the three selection models, the estimated average effect sizes are all positive and significant, but they vary in magnitude and interpretation.
-Compared to the unadjusted model, the average adjusted effect is 33% smaller when using the beta-density selection model ($ES$ = `r round(ex_adj_beta_mean$est$Est[ex_adj_beta_mean$est$param=="beta"], 2)`).
+Compared to the unadjusted model, the average adjusted effect is 33% smaller when using the beta function selection model ($ES$ = `r round(ex_adj_beta_mean$est$Est[ex_adj_beta_mean$est$param=="beta"], 2)`).
 In contrast, the adjustment is minimal for the one-step selection model, with an average effect estimate that is 2% larger than under the unadjusted model ($ES$ = `r round(ex_adj_step3_mean$est$Est[ex_adj_step3_mean$est$param=="beta"], 2)`); the two-step selection model yields an estimate that is 12% smaller ($ES$ = `r round(ex_adj_step4_mean$est$Est[ex_adj_step4_mean$est$param=="beta"], 2)`) than the unadjusted average effect.
 
 These differences are driven by the specific form of the selection curve estimated from each model, as depicted in Figure \@ref(fig:social-identity-theory-selection-curves).
-The beta-density model identifies a substantial downward adjustment, capturing a smooth, continuous decline in the likelihood of reporting as effects move toward non-significance.
+The beta function model identifies a substantial downward adjustment, capturing a smooth, continuous decline in the likelihood of reporting as effects move toward non-significance.
 The one-step model, on the other hand, estimates a nearly flat selection process, suggesting that when only one $p$-value threshold is considered, the overall evidence for selective reporting appears negligible.
-The two-step model identifies a slight increase in reporting probability at the $\alpha_1 = .025$ threshold, followed by a substantial decrease at the $\alpha_2 = .05$ threshold.
-Notably, the beta-density model provided the best fit to the data (Log composite likelihood = `r formatC(ex_adj_beta_mean$ll, format = "f", digits = 2)`), followed by the two-step model (`r formatC(ex_adj_step4_mean$ll, format = "f", digits = 2)`) and the one-step model (`r formatC(ex_adj_step3_mean$ll, format = "f", digits = 2)`).
-This divergence illustrates how the continuous functional form of the beta-density model can capture nuanced reporting patterns---such as a smooth decline in the likelihood of reporting for increasingly negative results---that may be obscured or dependent on the pre-defined thresholds of a step-function model.
+The two-step model identifies a slight increase in reporting probability at the $\alpha_1 = .025$ threshold, followed by a substantial decrease at the $\alpha_2 = .50$ threshold.
 
-```{r social-identity-theory-selection-curves}
+We consider the log composite likelihood of the fitted models as a descriptive indicator of model fit, although it is important to note that differences in the log composite likelihood do not follow the same reference distributions as ordinary log-likelihoods [@Varin2005note]. 
+By this measure, the beta function model provided the best fit to the data (Log composite likelihood = `r formatC(ex_adj_beta_mean$ll, format = "f", digits = 2)`), followed by the two-step model (`r formatC(ex_adj_step4_mean$ll, format = "f", digits = 2)`) and the one-step model (`r formatC(ex_adj_step3_mean$ll, format = "f", digits = 2)`).
+This example illustrates how the continuous functional form of the beta function model can capture nuanced reporting patterns---such as a smooth decline in the likelihood of reporting for increasingly negative results---that may be obscured by or dependent on the pre-defined thresholds of a step-function model.
+
+A critique of the original beta function selection model [@hedges2017plausibility] highlighted that using small truncation points can lead to implausible selection probabilities.
+`r appendix_prefix` \@ref(threshold-sensitivity) presents a sensitivity analysis that examines this possibility by re-fitting the beta function model with more extreme truncation thresholds.
+We find that the parameter estimates from the beta function selection model are sensitive to the choice of truncation point and that using extreme thresholds leads to implausible selection processes for these data.
+
+```{r}
+#| label: social-identity-theory-selection-curves
 #| echo: false
 #| fig.retina: 2
 #| fig.width: 5
 #| fig.height: 5.5
 #| out.width: 75%
-#| fig.cap: "Estimated selection functions based on beta density, one-step, and two-step selection models"
+#| fig.cap: "Estimated selection functions based on beta function, one-step, and two-step selection models"
 #| fig.pos: tb 
 
 pvals <- seq(0.001, 0.999, .001)
@@ -281,9 +156,8 @@ ggplot(selection_curves) +
 ```
 
 A key advantage of selection models over other methods for diagnosing and adjusting for selective reporting bias is that they allow for inclusion of potential moderator variables as predictors of average effect size. This feature allows meta-analysts to investigate whether selective reporting bias varies across study characteristics or, conversely, whether suspected moderator effects persist after adjusting for selection.
-In the original meta-analysis, Steffens and colleagues [@Steffens2021SIT] examined whether the relationship between prototypicality and leadership outcomes was moderated by the target leader's role.
-Specifically, they coded whether the target person occupied a formal leadership role (e.g., a supervisor, political leader, or CEO) or held a nonformal leadership position (e.g., a group member or candidate for a role).
-They found that the leader prototypicality–outcome relationship is significantly stronger for leaders in formal leadership roles than for those occupying nonformal roles.
+The original meta-analysis examined whether the relationship between prototypicality and leadership outcomes was moderated by whether the target person occupied a formal leadership role (e.g., a supervisor, political leader, or CEO) or held a nonformal leadership position (e.g., a group member or candidate for a role).
+They found that the leader prototypicality–outcome relationship was significantly stronger for leaders in formal leadership roles than for those occupying nonformal roles [@Steffens2021SIT].
 We investigated whether this moderating effect remains after adjusting for selective reporting.
 
 We reran all four models using target leader's role as a moderator [@Steffens2021SIT].
@@ -293,12 +167,12 @@ The unadjusted estimate of heterogeneity was $\tau = `r formatC(sqrt(ex_unadj_mo
 
 The lower panel of Table \@ref(tab:social-identity-theory-res) reports parameter estimates from the corresponding selection models that include target leader's role as a predictor.
 The $\beta_1$ coefficient estimates represent differences in average effects between leaders in formal versus nonformal roles, which were all statistically significant.
-Compared to the unadjusted model's estimated difference of `r formatC(ex_unadj_mod$beta[2], format = "f", digits = 2)`, the beta-density model estimated a substantially larger difference of `r round(ex_adj_beta_mod$est$Est[ex_adj_beta_mod$est$param=="beta_target.leader"], 2)`, whereas the two-step model yielded a difference of `r round(ex_adj_step4_mod$est$Est[ex_adj_step4_mod$est$param=="beta_target.leader"], 2)` and the one-step model remained unchanged at `r round(ex_adj_step3_mod$est$Est[ex_adj_step3_mod$est$param=="beta_target.leader"], 2)`.
+Compared to the unadjusted model's estimated difference of `r formatC(ex_unadj_mod$beta[2], format = "f", digits = 2)`, the beta function model estimated a substantially larger difference of `r round(ex_adj_beta_mod$est$Est[ex_adj_beta_mod$est$param=="beta_target.leader"], 2)`, whereas the two-step model yielded a difference of `r round(ex_adj_step4_mod$est$Est[ex_adj_step4_mod$est$param=="beta_target.leader"], 2)` and the one-step model remained unchanged at `r round(ex_adj_step3_mod$est$Est[ex_adj_step3_mod$est$param=="beta_target.leader"], 2)`.
 This suggests that the moderating effect of leader status is robust to selective reporting; however, the advantage for formal leaders may actually be underestimated when selective reporting bias is ignored.
-Moreover, the selection models lead to different conclusions about the average effects for leaders in nonformal roles ($\beta_0$). The estimate from the beta-density model is not statistically distinct from zero and is substantially smaller than the estimate from the unadjusted model.
+Moreover, the selection models lead to different conclusions about the average effects for leaders in nonformal roles ($\beta_0$). The estimate from the beta function model is not statistically distinct from zero and is substantially smaller than the estimate from the unadjusted model.
 In contrast, the estimated average effects for the reference group in the step-function selection models remain statistically significant, though they vary in magnitude.
-Selection parameter estimates are very similar to the estimates from the corresponding summary meta-analysis models.
+Selection parameter estimates are very similar to the estimates from the corresponding summary models that do not include predictors.
 
-The results of this application demonstrate that the choice of a smooth versus discrete selection function can lead to different conclusions regarding the magnitude and significance of adjusted effects. The beta-density selection model’s ability to capture a continuous range of selection probabilities provides a flexible alternative to the step-wise form of selection assumed by step-function selection model, particularly when reporting bias does not follow rigid significance thresholds.
-The fact that the beta-density model identified a larger moderator effect and a near-zero baseline effect highlights how a continuous function can reveal nuanced patterns that may be obscured by the pre-defined thresholds of discrete models.
-To investigate the performance of these models more systematically, we conducted simulations across a wide range of conditions, focusing on the comparative performance of the beta-density and step-function specifications and their robustness to misspecification of the selection function.
+The results of this application demonstrate that the choice of a smooth versus discrete selection function can lead to different conclusions regarding the magnitude and significance of adjusted effects. The beta function selection model’s ability to capture a continuous range of selection probabilities provides a flexible alternative to the step-wise form of selection assumed by step-function selection model, particularly when reporting bias does not follow rigid significance thresholds.
+The fact that the beta function model identified a larger moderator effect and a near-zero baseline effect highlights how a continuous function can reveal nuanced patterns that may be obscured by the pre-defined thresholds of discrete models.
+To investigate the performance of these models more systematically, we conducted simulations across a wide range of conditions, focusing on the comparative performance of the beta function and step-function specifications and their robustness to misspecification of the selection function.

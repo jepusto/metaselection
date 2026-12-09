@@ -1,0 +1,187 @@
+---
+title: "CRVE"
+output: pdf_document
+bibliography: references.bib
+editor_options: 
+  markdown: 
+    wrap: sentence
+---
+
+# Sensitivity analysis for beta-function thresholds {#threshold-sensitivity}
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+library(kableExtra)
+library(tidyverse)
+library(metaselection)
+load(here::here("research","beta-function-paper","empirical-example-fits.Rdata"))
+```
+
+This appendix presents a sensitivity analysis for the choice of threshold parameters $(\alpha_1, \alpha_2)$ in the beta function.
+We re-fitted the beta function selection model to the data from the meta-analysis of leader group prototypicality [@Steffens2021SIT], varying the lower threshold from $\alpha_1 = .025$ to $\alpha_1 = 10^{-6}$ while setting $\alpha_2 = 1 - \alpha_1$. 
+For simplicity, we focus on the summary meta-analysis without any predictors. 
+We tracked changes in parameter estimates, the selection weight distribution,  composite log likelihood, and other derived quantities.
+
+
+Figure \@ref(fig:parameter-sensitivity) plots the changes in parameter estimates and other quantities for varying threshold values.
+In the top left panel, it can be seen that the estimated average effect size $\hat\mu$ is quite sensitive to the choice of truncation point.
+For $\alpha_1 \leq 10^{-5}$, the estimated average effect is larger than the unadjusted estimate from a basic random effects model, which seems implausible.
+The estimate of heterogeneity (top right panel) is moderately sensitive to the choice of truncation point, decreasing to `r round(sens_res$tau[1], 2)` when $\alpha_1 = 10^{-6}$.
+Rather curiously, models with lower truncation points have higher composite log likelihood (bottom left panel).
+The model with the lowest threshold has composite log likelihood that is `r round(sens_res$cll[1] - min(sens_res$cll), 2)` points higher than the model with $\alpha_1 = .025$.
+
+```{r}
+#| label: parameter-sensitivity
+#| fig.cap: Sensitivity analysis for the beta density model across varying truncation points
+#| fig.width: 8
+#| fig.height: 5
+#| out.width: 100%
+#| fig.pos: tb
+
+beta_sens_clean <- 
+  sens_res %>%
+  select(alpha1, mu, tau, k_gen, cll) %>%
+  pivot_longer(
+    mu:cll,
+    names_to = "param",
+    values_to = "est"
+  ) %>%
+  mutate(
+    param = factor(
+      param, 
+      levels = c("mu", "tau", "cll", "k_gen"), 
+      labels = c("mu","tau","cll","k[gen]")
+    )
+  )
+
+blank_dat <- 
+  beta_sens_clean %>%
+  select(
+    param,
+  ) %>%
+  distinct() %>%
+  filter(param != "cll") %>%
+  mutate(
+    est = 0,
+    alpha1 = .025
+  )
+
+ggplot(beta_sens_clean) + 
+  aes(alpha1, est, color = param) + 
+  geom_point() + geom_line() + 
+  geom_blank(data = blank_dat) + 
+  theme_minimal() + 
+  scale_x_log10() + 
+  facet_wrap(~ param, scales = "free", labeller = "label_parsed") + 
+  labs(
+    x = expression(alpha[1]), 
+    y = ""
+  ) + 
+  theme(legend.position = "none")
+
+```
+
+The estimated beta function model can be used to infer the total number of effect sizes that would need to be _generated_ in order to obtain a sample of $k = `r nrow(dat_ex)`$ observed effect sizes. 
+The calculation involves the quantity $A_i = \text{Pr}(O = 1 | \sigma_i^*) = \text{E}\left[\left.\Pr\left(O = 1| p_i^*\right) \right| \sigma_i^*\right]$, which is the probability of observing an effect size estimate in a study with standard error $\sigma_i^*$.
+The inverse of $A_i$ is the expected number of effect size estimates that would need to be generated (including both those that are subsequently reported and those that remain unreported) in order to obtain one observed estimate [@hedges2017plausibility].
+The selective reporting process is only identified up to a proportionality constant, so the _absolute_ probability of reporting cannot be estimated without making some further assumption.
+We assume that any effect size estimate with $p$-value equal to the smallest observed $p$-value will be reported with certainty, so that the proportionality constant becomes $w_{min} = (p_{min})^{\lambda_1 - 1} (1 - p_{min})^{\lambda_2 - 1}$.
+Under this assumption, estimates of $A_i$ can be computed given the parameter estimates $\hat\mu$, $\hat\tau$, $\hat\lambda_1$, $\hat\lambda_2$ and the reference $p$-value $p_{min}$. 
+
+The bottom right panel of Figure \@ref(fig:parameter-sensitivity) displays the results.
+The estimate of $k_{gen}$ is modestly affected by the truncation point. 
+Counter to intuition, models with $\alpha_1 \leq 10^{-4}$ produce estimates of $k_{gen} < 251$, the number of effect size estimates in the observed dataset.
+Models with more psychologically relevant truncation points of $\alpha_1 = .01$ or $.025$ lead to estimates of $k_{gen} > 300$, implying a moderate degree of selective reporting in study results. 
+
+```{r}
+#| label: selection-probs
+#| tab.cap: Probabilities of selection relative to $\text{Pr}(O = 1 \vert p_i = .001)$ for models with varying thresholds $\alpha_1$
+#| tab.pos: tb
+
+relative_wts <- 
+  sens_res %>%
+  filter(alpha1 %in% c(1e-6, 1e-5, 1e-4, 1e-3, .025)) %>%
+  select(alpha1, sel_wts) %>%
+  unnest(sel_wts) %>%
+  mutate(
+    alpha1 = paste(
+      "$\\alpha_1 =", 
+      if_else(alpha1 < .01, paste0("10^{", log10(alpha1), "}"), as.character(alpha1)), 
+      "$"
+    ),
+    wt = wt / wt[p==1e-3],
+    .by = alpha1
+  ) %>%
+  pivot_wider(
+    names_from = alpha1,
+    values_from = wt
+  ) 
+
+relative_wts %>%
+  filter(p %in% c(10^(-(6:1)), .025, .25, .50)) %>%
+  kbl(
+    caption = "Probabilities of selection relative to $\\text{Pr}(O = 1 \\vert p_i = .001)$ for models with varying thresholds $\\alpha_1$",
+    digits = c(6, rep(3, 5)),
+    booktabs = TRUE,
+    escape = FALSE,
+    col.names = c("$p_i$", names(relative_wts)[-1])
+  ) %>%
+  kable_styling()
+
+```
+
+In a critique of the original development of the beta function selection model, Hedges [@hedges2017plausibility] noted that models with extreme truncation points can produce implausible selection probabilities. 
+We examine this possibility by computing the probability of observing effects for several different $p$-values, relative to the probability of observing an effect with $p = .001$. 
+Table \@ref(tab:selection-probs) reports these relative selection probabilities for several models with different thresholds ranging from $\alpha_1 = 10^{-6}$ to $\alpha_1 = .025$.
+Notably, in models with lower thresholds, the implied selection probabilities are _smaller_ for effects that are most statistically significant than for effects with $p = .001$, and effect size estimates of zero (with $p_i = .50$) are more likely to be reported than effects with $p = .001$. 
+We find it difficult to imagine mechanisms that could lead to such patterns of selective reporting.
+In contrast, the model using the psychologically relevant truncation point of $\alpha_1 = .025$ leads to a more plausible pattern of selection.
+
+```{r}
+#| label: weight-sensitivity
+#| fig.cap: Sensitivity of approximate weights $\omega_i$ under the beta density model across varying truncation points
+#| fig.width: 5
+#| fig.height: 3
+#| fig.pos: tb
+
+
+beta_sens_omega <- 
+  sens_res %>%
+  select(alpha1, wt_dat) %>%
+  unnest(wt_dat)
+
+ggplot(beta_sens_omega) + 
+  aes(alpha1, wt, color = factor(esid)) + 
+  geom_point() + geom_line() + 
+  expand_limits(y = 0) + 
+  theme_minimal() + 
+  scale_x_log10() + 
+  labs(
+    x = expression(alpha[1]), 
+    y = expression(omega[i])
+  ) + 
+  theme(legend.position = "none")
+
+top_wt <- 
+  beta_sens_omega %>% 
+  group_by(esid) %>%
+  filter(any(wt > .05)) %>%
+  arrange(esid)
+```
+
+Another problem with using extreme thresholds is that doing so can put extreme emphasis on a few individual observations that have low probability of selection. 
+The influence of individual observations can be approximated by the inverse selection probabilities [@hedges2017plausibility], such that the fraction of the total weight allocated to observation $i$ is
+$$
+\omega_i = \frac{1 / \hat{w}(p_i)}{\sum_{j=1}^k 1 / \hat{w}(p_j)}.
+$$
+Figure \@ref(fig:weight-sensitivity) plots the fraction of the total weight (i.e., the $\omega_i$ values for each effect size) assigned to each effect size as a function of the truncation points.
+The highest-influence observation has a negative effect size estimate with a one-sided p-value of $p_i = `r round(max(top_wt$p_onesided), 3)`$.
+In the model with $\alpha_1 = .025$, it receives `r round(top_wt$wt[10] * 100, 1)`% of the total weight; this increases to a maximum of `r` round(top_wt$wt[8] * 100, 1)`% of the total weight when $\alpha_1 = .0025$.
+For models with more extreme truncation points, its influence _decreases_ to approximately 1\%.
+The next three most influential observations all have negative effect size estimates with $p_i > .96$; their weights follows a similar pattern to that of the most influential observation. 
+All remaining observations have weight less than 1.5% across all models.
+
+In summary, this sensitivity analysis demonstrates that the choice of thresholds for the beta function is consequential, affecting the model parameter estimates and the plausibility of the estimated selection processes.
+Setting thresholds corresponding to psychologically salient one-sided p-values of $\alpha_1 = .025$ and $\alpha_2 = .975$ (as in the model presented in the main text) leads to selection parameter estimates that are more plausible and interpretable than models with more extreme thresholds.
