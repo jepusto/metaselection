@@ -218,15 +218,19 @@
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
 \hypersetup{
-  pdftitle={Estimating beta-function selection models in meta-analysis with dependent effects},
+  pdftitle={A marginal beta function selection model for meta-analysis with dependent effects},
   pdfauthor={Martyna Citkowicz1, James E. Pustejovsky2, \& Megha Joshi1},
   pdflang={en-US},
-  pdfkeywords={meta-analysis; dependent effect sizes; selection models; selective reporting; publication bias},
+  pdfkeywords={\xmpquote{meta-analysis; dependent effect sizes; selection models; selective reporting; publication bias}},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\title{Estimating beta-function selection models in meta-analysis with dependent effects}
+\title{A marginal beta function selection model for meta-analysis with dependent effects}
 \author{Martyna Citkowicz\textsuperscript{1}, James E. Pustejovsky\textsuperscript{2}, \& Megha Joshi\textsuperscript{1}}
 \date{}
 
@@ -235,28 +239,16 @@
 
 \authornote{
 
-Martyna Citkowicz, American Institutes for Research.
-James E. Pustejovsky, Department of Educational Psychology, University of Wisconsin-Madison.
-Megha Joshi, American Institutes for Research.
-
-This work was presented at the 2025 conference of the Society for Research on Educational Effectiveness in Chicago, IL.
-
-R code and data for replicating the empirical example and the Monte Carlo simulation study are available on the Open Science Framework at \url{https://osf.io/xehgq/overview?view_only=f5d031326aeb40daa7b16b3b9cee5a46}.
-
-Funding: This work was supported, in part, by the Institute of Educational Sciences, U.S. Department of Education through grant R305D220026 to the American Institutes of Research. The opinions expressed are those of the authors and do not represent the views of the Institute of the U.S. Department of Education.
-
-Conflicts of Interest: The author(s) declared that there were no conflicts of interest with respect to the authorship or the publication of this article.
-
 Correspondence concerning this article should be addressed to Martyna Citkowicz, 1400 Crystal Drive, 10th floor Arlington, VA 22202-3289. E-mail: \href{mailto:mcitkowicz@air.org}{\nolinkurl{mcitkowicz@air.org}}
 
 }
 
 \affiliation{\vspace{0.5cm}\textsuperscript{1} American Institutes for Research\\\textsuperscript{2} University of Wisconsin-Madison}
 
-\note{~\newline August 05, 2026}
+\note{~\newline December 09, 2026}
 
 \abstract{%
-Meta-analysts seek to draw generalizable inferences by pooling findings across available studies. Such efforts are hampered by selective reporting of study findings, which distorts meta-analytic inferences when statistically significant results are reported preferentially. Many techniques are available for investigating selective reporting in meta-analyses of independent effects, but psychological meta-analyses routinely involve dependent data structures, as arise when primary studies report results for multiple outcomes. Recent methodological developments that can accommodate dependent effects have focused on step-function selection models, in which the probability of reporting depends on whether a finding's p-value falls above or below pre-specified thresholds. We propose an alternative model in which the reporting probability follows a flexible, truncated beta function, avoiding the need to specify a priori thresholds. Estimation of the model accommodates dependent effect sizes using cluster-robust variance estimation or clustered bootstrapping. We demonstrate the proposed approach by re-analyzing a published meta-analysis. Through an extensive simulation study, we evaluate the performance of the truncated beta model versus standard meta-analytic methods and versus step-function models to assess robustness to selection function misspecification. Results show that the beta-density model yields negligible bias across diverse conditions and outperforms standard alternatives when selective reporting is present, although simpler step-function models can be more precise under mild selection. Clustered bootstrap confidence intervals provide superior coverage compared to cluster-robust variance estimation. Although conventional methods remain more precise when selection is absent, the truncated beta selection model serves as a useful tool for sensitivity analysis and estimation in larger dataset that include dependent effects.
+Meta-analysts seek to draw generalizable inferences by pooling findings across available studies. Such efforts are hampered by selective reporting of study findings, which distorts meta-analytic inferences when statistically significant results are reported preferentially. Many techniques are available for investigating selective reporting in meta-analyses of independent effects, but social science meta-analyses routinely involve dependent data structures, as arise when primary studies report results for multiple outcomes. Recent methodological developments that can accommodate dependent effects have focused on step-function selection models, in which the probability of reporting depends on whether a finding's p-value falls above or below pre-specified thresholds. We propose an alternative model in which the reporting probability follows a flexible, truncated beta function, avoiding the need to specify a priori thresholds. Estimation of the model accommodates dependent effect sizes using cluster-robust variance estimation or clustered bootstrapping. We demonstrate the proposed approach by re-analyzing a published meta-analysis. In extensive simulation studies, we evaluate the performance of the truncated beta model versus standard meta-analytic methods and versus step-function models to assess robustness to selection function misspecification. Results show that the beta function model yields negligible bias across diverse conditions and outperforms standard alternatives when selective reporting is present, although simpler step-function models can be more precise under mild selection. Clustered bootstrap confidence intervals provide superior coverage compared to cluster-robust variance estimation. Although conventional methods remain more precise when selection is absent, the truncated beta selection model serves as a useful tool for sensitivity analysis and estimation in larger meta-analytic databases that include dependent effects.
 }
 
 
@@ -264,31 +256,62 @@ Meta-analysts seek to draw generalizable inferences by pooling findings across a
 \begin{document}
 \maketitle
 
-\section{Estimating beta-function selection models in meta-analysis with dependent effects}\label{introduction}
+\section*{Highlights}\label{highlights}
+\addcontentsline{toc}{section}{Highlights}
 
-Meta-analysis is a critical tool for synthesizing evidence across studies to draw generalizable conclusions in fields such as education, psychology, and medicine. However, the validity of meta-analytic findings depends on the completeness and representativeness of the available data from primary studies. A persistent threat to validity is selective reporting, where effect size estimates are more likely to be published, and thus included in a meta-analysis, if they are statistically significant and consistent with researchers' hypotheses (Carter, Schönbrodt, Gervais, \& Hilgard, 2019). Extensive evidence from diverse domains suggests that such reporting biases are widespread (e.g., O'Boyle Jr, Banks, \& Gonzalez-Mulé, 2017; Chan, Hróbjartsson, Haahr, Gøtzsche, \& Altman, 2004; Franco, Malhotra, \& Simonovits, 2016; John, Loewenstein, \& Prelec, 2012; Lancee, Lemmens, Kahn, Vinkers, \& Luykx, 2017; Pigott, Valentine, Polanin, Williams, \& Canada, 2013), potentially distorting estimates of intervention effects and leading to unwarranted conclusions.
+\subsection*{What is already known}\label{what-is-already-known}
+\addcontentsline{toc}{subsection}{What is already known}
 
-To address selective reporting bias, a variety of statistical approaches have been developed (Marks‐Anglin \& Chen, 2020; Rothstein, Sutton, \& Borenstein, 2005). Among the most promising are \(p\)-value selection models, which assume that the probability of an effect being reported depends on its statistical significance. These models are appealing because they are based on explicit assumptions about the selection mechanism and can be integrated into conventional meta-analytic frameworks (e.g., meta-regression). The step-function selection model, originally developed by Hedges (1992) and later extended by Vevea and Hedges (1995), assumes a piece-wise constant selection probability across different \(p\)-value thresholds (e.g., \(\alpha = .05\)). This approach captures plausible patterns of selective reporting and has been shown to outperform simpler diagnostics or regression-based adjustments, particularly when effect sizes are heterogeneous (Carter et al., 2019; Terrin, Schmid, Lau, \& Olkin, 2003).
+\subsection*{What is new}\label{what-is-new}
+\addcontentsline{toc}{subsection}{What is new}
+
+\subsection*{Potential impact for RSM readers}\label{potential-impact-for-rsm-readers}
+\addcontentsline{toc}{subsection}{Potential impact for RSM readers}
+
+\newpage
+
+\section{A marginal beta function selection model for meta-analysis with dependent effects}\label{introduction}
+
+Meta-analysis is a critical tool for synthesizing evidence across studies to draw generalizable conclusions in fields such as education, psychology, and medicine.
+However, the validity of meta-analytic findings depends on the completeness and representativeness of the available data from primary studies.
+A persistent threat to validity is selective reporting, where effect size estimates are more likely to be published---and thus included in a meta-analysis---if they are statistically significant and consistent with researchers' hypotheses\textsuperscript{1}.
+Extensive evidence from diverse domains suggests that such reporting biases are widespread\textsuperscript{2--9}, potentially distorting estimates of intervention effects and leading to unwarranted conclusions.
+
+To address selective reporting bias, a variety of statistical approaches have been developed\textsuperscript{10,11}.
+Among the most promising are \(p\)-value selection models, which assume that the probability of an effect being reported depends on its statistical significance.
+These models are appealing because they are based on explicit assumptions about the selection mechanism and can be integrated into conventional meta-analytic frameworks, including meta-regression.
+The step-function selection model, originally developed by Hedges\textsuperscript{12} and later extended by Vevea and Hedges\textsuperscript{13}, assumes a piece-wise constant selection probability across different \(p\)-value thresholds (e.g., \(\alpha = .05\)).
+This approach captures plausible patterns of selective reporting and has been shown to outperform simpler diagnostics or regression-based adjustments, particularly when effect sizes are heterogeneous\textsuperscript{1,14}.
 
 Most existing methods for assessing and/or correcting for selective reporting---including \(p\)-value selection models---have been developed under the assumption that each study contributes a single, independent effect size.
 However, this assumption is implausible in many contemporary research syntheses.
-Many meta-analyses now include multiple, dependent effect sizes per study, such as estimates derived from different outcomes, time points, or treatment comparisons.
-Recent work addressed this gap by integrating the step-function selection model with robust variance estimation (RVE) or bootstrapping techniques to account for dependent effect sizes (Pustejovsky, Citkowicz, \& Joshi, 2025).
-Following the logic of generalized estimating equations with working independence structures for the analysis of longitudinal data (Liang \& Zeger, 1986), this approach focuses on modeling the marginal distribution of the effect size estimates.
+Many meta-analyses include multiple, dependent effect sizes per study, such as estimates derived from different outcomes, time points, or treatment comparisons\textsuperscript{15}.
+Recent work addressed this gap by integrating the step-function selection model with robust variance estimation (RVE) or bootstrapping techniques to account for dependent effect sizes\textsuperscript{16}.
+Following the logic of generalized estimating equations with working independence structures for the analysis of longitudinal data\textsuperscript{17}, this approach focuses on modeling the marginal distribution of the effect size estimates.
 Each effect size estimate is treated as if it were an independent observation for the purposes of estimation, with RVE or bootstrapping used to account for unmodeled dependence.
-Simulation studies demonstrated that this approach reduces bias in the estimate of the overall effect size, but that there is a bias-variance trade-off relative to the unadjusted meta-analytic model.
-Moreover, simulations showed that a two-stage cluster bootstrapping technique can be used to generate confidence intervals with coverage rates that approach the nominal level of 0.95 in meta-analyses with a moderate number of studies.
+Simulation studies demonstrated that this approach reduces bias in the estimate of the overall effect size, but that there is a bias-variance trade-off relative to the unadjusted meta-analytic model;
+moreover, the simulations showed that a two-stage cluster bootstrapping technique can be used to generate confidence intervals with coverage rates that approach the nominal level of 0.95 in meta-analyses with a moderate number of studies\textsuperscript{16}.
 
-While the step-function selection model provides a structured and intuitive way to characterize selective reporting, it relies on the meta-analyst to specify ``psychologically salient'' \(p\)-value thresholds, such as 0.05 or 0.01.
-In practice, the true pattern of selection may not conform neatly to such step-wise forms.
-To address this limitation, we introduce a selection model with a truncated beta density function to model the selection process, allowing the selection probability to vary smoothly as a function of the \(p\)-value of each effect size estimate.
-This model builds on earlier work by Citkowicz and Vevea (2017), extending it to the context of dependent effect sizes by incorporating RVE and bootstrap methods.
-The beta-density selection model offers a more flexible alternative for capturing diverse forms of selection without requiring the meta-analyst to identify specific thresholds a priori.
-Furthermore, this approach allows meta-analysts to assess whether the form of selection matters---a critical extension for determining the robustness of findings to different specifications of the selection function.
+While the step-function selection model provides a structured and intuitive way to characterize selective reporting, it relies on the meta-analyst to specify ``psychologically salient'' \(p\)-value thresholds, such as 0.05 or 0.01, between which selection probabilities are assumed to remain constant.
+In practice, however, selection mechanisms may not always conform to abrupt, step-wise jumps.
+Even when individual publication decisions are driven by significance thresholds, varying decision criteria across studies, journals, or reviewers---such as the use of one- versus two-tailed tests or differing \(\alpha\) levels---might combine to produce selection that follows something closer to a smooth curve rather than a distinct step function.
+More gradual selection patterns could arise if, for instance, ``marginally significant'' results just above a nominal cutoff still retain some heightened chance of being reported as trends, or when authors of multi-outcome studies preferentially report their strongest, lowest-\(p\)-value findings while omitting weaker ones.
+To address this limitation, we introduce a selection model with a truncated beta function to model the selection process, allowing the selection probability to vary smoothly as a function of the \(p\)-value of each effect size estimate.
 
-We begin the paper by sketching the beta-density selection model and describing estimation and inference procedures.
-We then illustrate the model using a previously published meta-analysis, highlighting how it can reveal patterns of selective reporting not captured by the step-function selection model.
-Next, we report findings from an extensive simulation study that evaluates the model's performance under a variety of conditions and that investigates whether the form of selection matters.
+Our work builds on earlier developments of univariate beta function selection models\textsuperscript{18}, extending it to the context of dependent effect sizes by incorporating RVE and bootstrap methods.
+The beta function selection model offers a parsimonious, two-parameter alternative for capturing diverse forms of non-linear selection without requiring the meta-analyst to identify specific thresholds a priori.
+Furthermore, pairing the beta function model with existing step-function models allows meta-analysts to conduct functional-form sensitivity analyses---assessing whether bias-corrected estimates depend on assuming sharp threshold jumps versus a smooth curve---and thereby testing the robustness of substantive conclusions to how the selection mechanism is specified.
+
+By extending the beta function selection model to dependent effect sizes, this work addresses key limitations of current bias-adjustment tools in research synthesis.
+Existing regression-based methods for publication bias adjustment (such as PET/PEESE\textsuperscript{19}) can be extended to handle dependent effects\textsuperscript{20} but rely on approximate small-study relationships that can struggle under substantial heterogeneity.
+Step function selection models have recently been extended to handle dependent effects under marginal selection\textsuperscript{16}, study-level selective reporting\textsuperscript{21}, or within-study selective reporting\textsuperscript{22}.
+However, all of these step-function selection models risk misspecification bias if true reporting patterns are continuous rather than threshold-based.
+At the same time, estimating a flexible, two-parameter selection curve may entail a bias--variance trade-off, particularly in smaller meta-analyses or when selective reporting is mild.
+
+In this paper, we develop a marginal beta function selection model and study its potential advantages and limitations relative to selection models with discrete steps.
+We begin by sketching the beta function selection model and describing estimation and inference procedures.
+We then illustrate the model using a previously published meta-analysis, highlighting how it can reveal patterns of selective reporting not captured by step-function selection models.
+Next, we report findings from an extensive simulation study that evaluates the model's performance relative to standard methods and investigates whether the functional form of selection matters by comparing the beta function model against one-step and two-step selection models.
 We conclude with summary findings, limitations, directions for future research, and implications for practice.
 
 \section{Models and Estimation Methods}\label{model-and-estimation}
@@ -297,12 +320,12 @@ Selection models are comprised of two components. The first component, the \emph
 The second component, the \emph{selection process}, identifies how the distribution is changed based on the likelihood of an effect size being reported.
 The combined model includes parameters that define the selection process, along with parameters capturing the mean and heterogeneity of the effect size distribution that are adjusted for selective reporting.
 
-Following the approach outlined in previous work on step-function models (Pustejovsky, Citkowicz, et al., 2025), we model the marginal distribution of effect size estimates rather than the joint distribution within studies.
+Following the approach outlined in previous work on step-function models\textsuperscript{16}, we model the marginal distribution of effect size estimates rather than the joint distribution within studies.
 In other words, the model treats each effect size as independent, ignoring its relationship with other effect sizes from the same study.
 We adopt this marginal modeling strategy for several reasons.
-First, it provides a parsimonious and plausible framework for selection based on the significance of individual effect sizes---often considered a primary driver of selective reporting bias---without requiring unknown assumptions about joint selection probabilities across multiple effects.
-Second, focusing on the marginal distribution eases computational tractability by avoiding the high-dimensional integration required for multivariate selection models.
-Third, it has strong precedents in other areas of statistical analysis, including generalized estimating equations with working independence structures for longitudinal data (Liang \& Zeger, 1986) and pseudo-likelihood methods for multivariate meta-analysis (Y. Chen, Hong, \& Riley, 2015).
+First, it provides a parsimonious and plausible framework for selection based on the significance of individual effect sizes---often considered a primary driver of selective reporting bias---without requiring unknown assumptions about joint selection probabilities across multiple effects, as would be necessary for fully multivariate selection models\textsuperscript{21}.
+Second, focusing on the marginal distribution eases computational tractability by avoiding the high-dimensional integration required for multivariate selection models\textsuperscript{22}.
+Third, it has strong precedents in other areas of statistical analysis, including generalized estimating equations with working independence structures for longitudinal data\textsuperscript{17} and pseudo-likelihood methods for multivariate meta-analysis\textsuperscript{23}.
 To account for dependence among effect sizes, we pair this marginal model with cluster-robust variance estimation (RVE) or clustered bootstrapping techniques.
 Although this approach limits interpretation to the marginal distribution and does not distinguish between study-level and outcome-level selection, it remains a practical and plausible framework for modeling selective reporting based on the statistical significance of individual estimates.
 
@@ -326,7 +349,7 @@ where \(\boldsymbol\beta\) is an \(x \times 1\) vector of regression coefficient
 
 A \(p\)-value selection process is defined by a selection function that specifies the probability that an effect size is reported, conditional on its \(p\)-value. Letting \(O\) indicate whether \(Y^*\) is observed, a selection function involves specifying \(\Pr\left(O = 1 | p^* \right) \propto w\left(p^*; \boldsymbol\lambda \right)\) for some strictly positive function \(w\left(.; \boldsymbol\lambda\right)\) on the interval \([0, 1]\) with an unknown parameter vector \(\boldsymbol\lambda\).
 
-Citkowicz and Vevea Citkowicz and Vevea (2017) proposed a selection function based on a truncated beta density with two parameters, providing flexibility to capture diverse selection patterns more parsimoniously than with a step function model. Because the beta density can be unbounded near 0 and 1, they proposed truncating it to make the model computationally tractable, assuming constant selection probabilities for \(p\)-values in the range \([0, \alpha_1]\) and \([\alpha_2, 1]\). Given these pre-specified thresholds \(\alpha_1\) and \(\alpha_2\) and selection parameters \(\boldsymbol\lambda = (\lambda_1, \lambda_2)\), the beta density selection function is expressed by
+Citkowicz and Vevea\textsuperscript{18} proposed a selection function based on a beta density with two parameters, providing flexibility to capture diverse selection patterns more parsimoniously than with a step function model. Because the beta density can be unbounded near 0 and 1, they proposed truncating it to make the model computationally tractable, assuming constant selection probabilities for \(p\)-values in the range \([0, \alpha_1]\) and \([\alpha_2, 1]\). Given these pre-specified thresholds \(\alpha_1\) and \(\alpha_2\) and selection parameters \(\boldsymbol\lambda = (\lambda_1, \lambda_2)\), the beta density selection function is expressed by
 \begin{equation}
 \label{eq:beta-density-p}
 w(p^*, \boldsymbol\lambda) =  \begin{cases} 
@@ -346,12 +369,19 @@ w(Y^*_i, \sigma^*_i, \boldsymbol\lambda) =  \begin{cases}
 \end{equation}
 When \(\lambda_1 = \lambda_2 = 1\), the selection function is flat and selective reporting is absent.
 
-Citkowicz and Vevea (2017) used extreme truncation points (\(\alpha_1 = 10^{-5}\), \(\alpha_2 = 1 - 10^{-5}\)), but such choices can make the model overly sensitive to rare, extreme \(p\)-values, potentially producing implausible estimates (Hedges, 2017). We instead consider more moderate, psychologically salient thresholds of \(\alpha_1 = .025\) and \(\alpha_2 = .975\). These thresholds correspond to the standard two-sided \(\alpha = .05\) level and help stabilize estimation by preventing the selection function from being determined by a few extreme \(p\)-values, while still allowing the model to capture diverse selection patterns.
+The original development of the beta function selection model\textsuperscript{18} used extreme truncation points (\(\alpha_1 = 10^{-5}\), \(\alpha_2 = 1 - 10^{-5}\)), but such choices can make the model very sensitive to rare, extreme \(p\)-values, potentially producing implausible estimates\textsuperscript{24}.
+We express the truncation points as explicit parameters that can be selected by the analyst, with defaults at more moderate, psychologically salient thresholds of \(\alpha_1 = .025\) and \(\alpha_2 = .975\).\footnote{In the empirical example presented in the next section, we demonstrate a sensitivity analysis for the choice of truncation points.}
+These thresholds correspond to the standard two-sided \(\alpha = .05\) level and help stabilize estimation by preventing the selection function from being determined by a few extreme \(p\)-values, while still allowing the model to capture diverse selection patterns.
 
-Figure \ref{fig:beta-functions} depicts several shapes that the beta density can assume. Figure \ref{fig:beta-functions}a. shows a curve with \(\lambda_1 = 0.5\) and \(\lambda_2 = 2.0\), corresponding to a preference for statistically significant findings and a strictly decreasing probability of selection. Figure \ref{fig:beta-functions}b. depicts a curve with \(\lambda_1 = 0.5\) and \(\lambda_2 = 0.6\), leading to a more complex form of selection in which both significantly positive and significantly negative effect sizes are more likely to be reported than null effects.
+By varying \(\lambda_1\) and \(\lambda_2\), the truncated beta density can represent a wide range of editorial and researcher decision-making processes using only two parameters.
+Figure \ref{fig:beta-functions} illustrates three theoretically meaningful selection patterns.
+Figure \ref{fig:beta-functions}a (\(\lambda_1 = 0.1, \lambda_2 = 1.0\)) depicts a steep drop immediately past \(\alpha_1 = .025\) followed by a nearly flat lower tail, demonstrating that the beta function can closely approximate a classic step-function cutoff when selection is driven primarily by a single, strict significance threshold.
+Figure \ref{fig:beta-functions}b (\(\lambda_1 = 0.5, \lambda_2 = 2.0\)) illustrates a gradual, strictly decreasing selection curve, which aligns with a continuous preference for evidential strength; results just beyond the nominal significance threshold still retain a moderate probability of being reported as ``marginally significant'' trends, whereas findings pointing in the opposite direction (\(p^* > .50\)) face progressively steeper suppression.
+Finally, Figure \ref{fig:beta-functions}c (\(\lambda_1 = 0.5, \lambda_2 = 0.6\)) depicts a U-shaped curve in which selection probabilities are highest near both \(\alpha_1 = .025\) and \(\alpha_2 = .975\) and lowest for flat-null results (\(p^* \approx .50\)).
+Because \(p^*\) is defined as a one-sided \(p\)-value, this pattern reflects two-tailed significance filtering, where statistically significant findings in the contradictory direction are still viewed as noteworthy and publishable, while non-significant null findings are suppressed.
 
 \begin{figure}[tb]
-\subfloat[Decreasing selection: $\lambda_1 = 0.5, \lambda_2 = 2.0$\label{fig:beta-functions-1}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/beta-functions-1} }\subfloat[Complex selection: $\lambda_1 = 0.5, \lambda_2 = 0.6$\label{fig:beta-functions-2}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/beta-functions-2} }\caption{Examples of beta density functions}\label{fig:beta-functions}
+\subfloat[Strict selection: $\lambda_1 = 0.1, \lambda_2 = 1.0$\label{fig:beta-functions-1}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/beta-functions-1} }\subfloat[Gradually decreasing selection: $\lambda_1 = 0.5, \lambda_2 = 2.0$\label{fig:beta-functions-2}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/beta-functions-2} }\newline\subfloat[Complex selection: $\lambda_1 = 0.5, \lambda_2 = 0.6$\label{fig:beta-functions-3}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/beta-functions-3} }\caption{Examples of beta density functions}\label{fig:beta-functions}
 \end{figure}
 
 \subsection{Distribution of observed effect size estimates}\label{distribution-of-observed-effect-size-estimates}
@@ -373,36 +403,38 @@ The density then reduces to the unweighted density of the evidence-generating pr
 \subsection{Estimation Method}\label{estimation-method}
 
 We estimate model parameters using the composite marginal likelihood, with an additional penalty term for regularization that functions similarly to a prior in Bayesian inference; thus, we call this approach penalized maximum likelihood (PML).
-The PML estimator treats each observed effect size estimate as if it were mutually independent for the purposes of estimation, following the strategy validated with step function selection models (Pustejovsky, Citkowicz, et al., 2025) and consistent with established composite likelihood approaches (Cox \& Reid, 2004; Lindsay, 1988; Varin, 2008).
+The PML estimator treats each observed effect size estimate as if it were mutually independent for the purposes of estimation, following the strategy validated with step function selection models\textsuperscript{16} and consistent with established composite likelihood approaches\textsuperscript{25--27}.
 To address potential numerical instability and ensure the plausibility of results---particularly in meta-analyses with a small number of studies or sparse data near the \(p\)-value thresholds---we incorporate weak penalties into the composite likelihood.
 
 For meta-analyses of effect sizes defined as standardized mean differences, we apply a weak \(\mathcal{L}_4(0,2)\) norm penalty to the meta-regression parameters, a weak \(\Gamma(1, \frac{1}{5})\) penalty on the heterogeneity parameter \(\tau^2\), a weak \(\mathcal{L}_4\left(
 \log\left(\frac{1}{2}\right), 2.711\right)\) norm penalty on the log-selection parameter \(\zeta_1\), and a \(N\left(0,\frac{1}{4}\right)\) penalty on the log-selection parameter \(\zeta_2\).
 These penalties provide a form of stabilization that prevents estimates from reaching extreme or unstable values during the optimization process without strongly influencing the results when the data are informative.
-Appendix \ref{prior-specification} provides more details about the mathematical form of the penalty terms.\footnote{It is important to note that these proposed prior penaltiess for \(\boldsymbol\beta\) and \(\tau^2\) are scale dependent and so will require adaptation when applied to meta-analyses in which the effect sizes are defined on other metrics (e.g., correlation coefficients, raw mean differences, or log-odds ratios). The accompanying \texttt{metaselection} R package allows users to specify prior penalties appropriate for other metrics by changing the scale of the penalty terms accordingly.}
+Appendix \ref{prior-specification} provides more details about the mathematical form of the penalty terms.\footnote{It is important to note that these proposed prior penalties for \(\boldsymbol\beta\) and \(\tau^2\) are scale dependent and so will require adaptation when applied to meta-analyses in which the effect sizes are defined on other metrics (e.g., correlation coefficients, raw mean differences, or log-odds ratios). The accompanying \texttt{metaselection} R package allows users to specify prior penalties appropriate for other metrics by changing the scale of the penalty terms accordingly.}
 
 Estimation proceeds by maximizing the penalized log-composite-likelihood function.
 To account for the statistical dependence between effect sizes within the same study, we construct confidence intervals using robust (sandwich-type) variance estimators based on study-level score contributions.
-The sandwich estimator used for the beta-density selection model follows the same structural form as the one developed for the step-function selection model. Appendix \ref{CRVE-details} provides additional technical details about computing the PML estimator and sandwich estimator.
+The sandwich estimator used for the beta function selection model follows the same structural form as the one developed for the step-function selection model. Appendix \ref{CRVE-details} provides additional technical details about computing the PML estimator and sandwich estimator.
 
 \subsection{Bootstrap inference}\label{bootstrap-inference}
 
 To improve inference accuracy with a limited number of studies, we also implement bootstrapping procedures, which generate pseudo-samples through random resampling or reweighting of the original data.
-In prior work (Pustejovsky, Citkowicz, et al., 2025), we considered several bootstrap methods designed to preserve the dependence structure across clusters, including the non-parametric clustered bootstrap, two-stage bootstrap (Field \& Welsh, 2007; Leeden, Meijer, \& Busing, 2008), and fractional random weight bootstrap (Rubin, 1981; Xu, Gotwalt, Hong, King, \& Meeker, 2020).
+In prior work\textsuperscript{16}, we considered several bootstrap methods designed to preserve the dependence structure across clusters, including the non-parametric clustered bootstrap, two-stage bootstrap\textsuperscript{28,29}, and fractional random weight bootstrap\textsuperscript{30,31}.
 Finding from this prior work indicated that the two-stage bootstrap consistently outperformed the alternatives, and so here we focus exclusively on two-stage bootstrapping.
-Similarly, after testing several standard bootstrap-based methods for computing confidence intervals, including percentile, basic, studentized, and bias-corrected-and-accelerated (Davison \& Hinkley, 1997; Efron, 1987), we chose the percentile bootstrap method as it consistently yielded the best coverage rates.
+Similarly, after testing several standard bootstrap-based methods for computing confidence intervals, including percentile, basic, studentized, and bias-corrected-and-accelerated\textsuperscript{32,33}, we chose the percentile bootstrap method because it consistently yielded the best coverage rates.
 These resampling-based procedures are particularly useful in small-sample contexts where sandwich estimators may perform poorly.
 
 \section{Empirical Example}\label{empirical-example}
 
-To demonstrate the interpretation of the beta-function selection model in practice, we reanalyzed the data from a meta-analysis of leader group prototypicality (the degree to which a leader is perceived to embody a group's shared identity), conducted by Steffens, Munt, Knippenberg, Platow, and Haslam (2021). The meta-analytic sample included findings from 128 studies with 251 effects. Approximately half of the studies contributed multiple effects per study, due to either multiple samples or multiple outcomes, leading to dependent effect sizes. Effect sizes were measured as correlations (converted to Fisher's \(z\)-scores for analysis), with positive effects indicating that leaders who are seen as more prototypical of their group tend to be more effective.
+To demonstrate the interpretation of the beta-function selection model in practice, we reanalyzed the data from a meta-analysis of leader group prototypicality (the degree to which a leader is perceived to embody a group's shared identity)\textsuperscript{34}. The meta-analytic sample included findings from 128 studies with 251 effects. Approximately half of the studies contributed multiple effects per study, due to either multiple samples or multiple outcomes, leading to dependent effect sizes. Effect sizes were measured as correlations, with positive effects indicating that leaders who are seen as more prototypical of their group tend to be more effective.
+The original analysis used a three-level random effects meta-analysis of raw Pearson correlations and reported an average effect of \(r = .38\) with substantial heterogeneity, \(\tau_{total} = 0.30\).
 
-We conducted the analyses using R Version 4.5.3 (R Core Team, 2023).
-We first used the \texttt{rma.uni()} function from the \texttt{metafor} package to fit a standard random-effects model based on an independent effects working model with random effects for each effect size (Viechtbauer, 2010), with standard errors clustered by study.
+We conducted the analyses using R Version 4.5.3\textsuperscript{35}.
+Because the sampling variance of Pearson's \(r\) depends on its magnitude, we conducted all analyses after applying Fisher's \(z\) transformation to stabilize the variance.
+We first used the \texttt{rma.uni()} function from the \texttt{metafor} package to fit a standard random-effects model based on an independent effects working model with random effects for each effect size\textsuperscript{36}, with standard errors clustered by study.
 The overall estimate of the average effect using the unadjusted model was 0.42, cluster-robust 95\% CI {[}0.36, 0.47{]}, significantly different from zero \((p <0.001)\).
 The unadjusted estimate of heterogeneity was \(\tau = 0.29\).
 
-To adjust for selective reporting, we used the \texttt{selection\_model()} function from the \texttt{metaselection} package (Pustejovsky, Joshi, \& Citkowicz, 2025) to fit the beta-density selection model (with default truncation thresholds of \(\alpha_1 = .025, \alpha_2 = .975\)) and two different step-function selection models---a one-step model (\(\alpha_1 = 0.025\)) and a two-step model (\(\alpha_1 = .025, \alpha_2 = .5\)). Consistent with the methods described above, all three selection models were estimated using the PML approach and an independent-effects working model, with two-stage cluster bootstrapping (\(B = 1999\) bootstraps) used to account for dependent effect sizes.
+To adjust for selective reporting, we used the \texttt{selection\_model()} function from the \texttt{metaselection} package\textsuperscript{37} to fit the beta function selection model (with default truncation thresholds of \(\alpha_1 = .025, \alpha_2 = .975\)) and two different step-function selection models---a one-step model (\(\alpha_1 = 0.025\)) and a two-step model (\(\alpha_1 = .025, \alpha_2 = .5\)). Consistent with the methods described above, all three selection models were estimated using the PML approach and an independent-effects working model, with two-stage cluster bootstrapping (\(B = 1999\) bootstraps) used to account for dependent effect sizes.
 
 \begin{table}
 \centering
@@ -410,109 +442,114 @@ To adjust for selective reporting, we used the \texttt{selection\_model()} funct
 \centering
 \begin{tabular}[t]{lllllll}
 \toprule
-\multicolumn{1}{c}{ } & \multicolumn{2}{c}{Beta density} & \multicolumn{2}{c}{One-step} & \multicolumn{2}{c}{Two-step} \\
+\multicolumn{1}{c}{ } & \multicolumn{2}{c}{Beta function} & \multicolumn{2}{c}{One-step} & \multicolumn{2}{c}{Two-step} \\
 \cmidrule(l{3pt}r{3pt}){2-3} \cmidrule(l{3pt}r{3pt}){4-5} \cmidrule(l{3pt}r{3pt}){6-7}
 Parameter & Est. (SE) & 95\% CI & Est. (SE) & 95\% CI & Est. (SE) & 95\% CI\\
 \midrule
 \addlinespace[0.3em]
 \multicolumn{7}{l}{\textbf{Summary meta-analysis}}\\
-\hspace{1em}$\beta_0$ & 0.28 (0.08) & {}[0.06, 0.43] & 0.42 (0.04) & {}[0.34, 0.50] & 0.36 (0.06) & {}[0.22, 0.46]\\
-\hspace{1em}$\tau$ & 0.38 (0.18) & {}[0.30, 0.46] & 0.29 (0.12) & {}[0.25, 0.33] & 0.33 (0.15) & {}[0.28, 0.39]\\
-\hspace{1em}$\lambda_1$ & 1.00 (0.14) & {}[0.70, 1.33] & 1.10 (0.32) & {}[0.52, 2.25] & 1.06 (0.28) & {}[0.55, 1.95]\\
-\hspace{1em}$\lambda_2$ & 1.74 (0.15) & {}[1.26, 2.58] &  &  & 0.31 (0.65) & {}[0.07, 1.16]\\
+\hspace{1em}$\beta_0$ & 0.29 (0.08) & {}[0.08, 0.43] & 0.42 (0.04) & {}[0.34, 0.50] & 0.36 (0.06) & {}[0.22, 0.46]\\
+\hspace{1em}$\tau$ & 0.37 (0.18) & {}[0.30, 0.45] & 0.29 (0.12) & {}[0.25, 0.33] & 0.33 (0.15) & {}[0.28, 0.39]\\
+\hspace{1em}$\lambda_1$ & 0.99 (0.14) & {}[0.68, 1.31] & 1.10 (0.32) & {}[0.52, 2.25] & 1.06 (0.28) & {}[0.55, 1.95]\\
+\hspace{1em}$\lambda_2$ & 1.69 (0.14) & {}[1.24, 2.40] &  &  & 0.31 (0.65) & {}[0.07, 1.16]\\
 \addlinespace[0.3em]
 \multicolumn{7}{l}{\textbf{Moderator analysis}}\\
-\hspace{1em}$\beta_0$ & 0.00 (0.13) & {}[-0.35, 0.24] & 0.26 (0.05) & {}[0.16, 0.38] & 0.14 (0.08) & {}[-0.05, 0.30]\\
-\hspace{1em}$\beta_1$ & 0.34 (0.11) & {}[0.14, 0.60] & 0.19 (0.05) & {}[0.08, 0.29] & 0.26 (0.07) & {}[0.10, 0.42]\\
-\hspace{1em}$\tau$ & 0.36 (0.18) & {}[0.29, 0.44] & 0.28 (0.12) & {}[0.24, 0.32] & 0.32 (0.15) & {}[0.27, 0.38]\\
-\hspace{1em}$\lambda_1$ & 0.98 (0.14) & {}[0.67, 1.31] & 1.06 (0.31) & {}[0.50, 2.15] & 1.02 (0.28) & {}[0.54, 1.89]\\
-\hspace{1em}$\lambda_2$ & 1.76 (0.15) & {}[1.25, 2.62] &  &  & 0.28 (0.66) & {}[0.07, 1.02]\\
+\hspace{1em}$\beta_0$ & 0.01 (0.12) & {}[-0.31, 0.24] & 0.26 (0.05) & {}[0.16, 0.38] & 0.14 (0.08) & {}[-0.05, 0.30]\\
+\hspace{1em}$\beta_1$ & 0.33 (0.10) & {}[0.13, 0.58] & 0.19 (0.05) & {}[0.08, 0.29] & 0.26 (0.07) & {}[0.10, 0.42]\\
+\hspace{1em}$\tau$ & 0.36 (0.17) & {}[0.29, 0.44] & 0.28 (0.12) & {}[0.24, 0.32] & 0.32 (0.15) & {}[0.27, 0.38]\\
+\hspace{1em}$\lambda_1$ & 0.97 (0.14) & {}[0.65, 1.29] & 1.06 (0.31) & {}[0.50, 2.15] & 1.02 (0.28) & {}[0.54, 1.89]\\
+\hspace{1em}$\lambda_2$ & 1.71 (0.15) & {}[1.22, 2.46] &  &  & 0.28 (0.66) & {}[0.07, 1.02]\\
 \bottomrule
 \multicolumn{7}{l}{\rule{0pt}{1em}\textit{Note: }}\\
-\multicolumn{7}{l}{\rule{0pt}{1em}Est. = estimate; SE = bootstrap standard error; CI = percentile boodstrap confidence interval.}\\
+\multicolumn{7}{l}{\rule{0pt}{1em}Est. = estimate; SE = bootstrap standard error; CI = percentile bootstrap confidence interval.}\\
 \end{tabular}
 \end{table}
 
 The upper panel of Table \ref{tab:social-identity-theory-res} reports parameter estimates from all three models, along with bootstrap standard errors and 95\% confidence intervals.
 Across the three selection models, the estimated average effect sizes are all positive and significant, but they vary in magnitude and interpretation.
-Compared to the unadjusted model, the average adjusted effect is 33\% smaller when using the beta-density selection model (\(ES\) = 0.28).
+Compared to the unadjusted model, the average adjusted effect is 33\% smaller when using the beta function selection model (\(ES\) = 0.29).
 In contrast, the adjustment is minimal for the one-step selection model, with an average effect estimate that is 2\% larger than under the unadjusted model (\(ES\) = 0.42); the two-step selection model yields an estimate that is 12\% smaller (\(ES\) = 0.36) than the unadjusted average effect.
 
 These differences are driven by the specific form of the selection curve estimated from each model, as depicted in Figure \ref{fig:social-identity-theory-selection-curves}.
-The beta-density model identifies a substantial downward adjustment, capturing a smooth, continuous decline in the likelihood of reporting as effects move toward non-significance.
+The beta function model identifies a substantial downward adjustment, capturing a smooth, continuous decline in the likelihood of reporting as effects move toward non-significance.
 The one-step model, on the other hand, estimates a nearly flat selection process, suggesting that when only one \(p\)-value threshold is considered, the overall evidence for selective reporting appears negligible.
-The two-step model identifies a slight increase in reporting probability at the \(\alpha_1 = .025\) threshold, followed by a substantial decrease at the \(\alpha_2 = .05\) threshold.
-Notably, the beta-density model provided the best fit to the data (Log composite likelihood = -49.02), followed by the two-step model (-52.87) and the one-step model (-58.12).
-This divergence illustrates how the continuous functional form of the beta-density model can capture nuanced reporting patterns---such as a smooth decline in the likelihood of reporting for increasingly negative results---that may be obscured or dependent on the pre-defined thresholds of a step-function model.
+The two-step model identifies a slight increase in reporting probability at the \(\alpha_1 = .025\) threshold, followed by a substantial decrease at the \(\alpha_2 = .50\) threshold.
+
+We consider the log composite likelihood of the fitted models as a descriptive indicator of model fit, although it is important to note that differences in the log composite likelihood do not follow the same reference distributions as ordinary log-likelihoods\textsuperscript{38}.
+By this measure, the beta function model provided the best fit to the data (Log composite likelihood = -49.06), followed by the two-step model (-52.87) and the one-step model (-58.12).
+This example illustrates how the continuous functional form of the beta function model can capture nuanced reporting patterns---such as a smooth decline in the likelihood of reporting for increasingly negative results---that may be obscured by or dependent on the pre-defined thresholds of a step-function model.
+
+A critique of the original beta function selection model\textsuperscript{24} highlighted that using small truncation points can lead to implausible selection probabilities.
+Appendix \ref{threshold-sensitivity} presents a sensitivity analysis that examines this possibility by re-fitting the beta function model with more extreme truncation thresholds.
+We find that the parameter estimates from the beta function selection model are sensitive to the choice of truncation point and that using extreme thresholds leads to implausible selection processes for these data.
 
 \begin{figure}[tb]
-\includegraphics[width=0.75\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/social-identity-theory-selection-curves-1} \caption{Estimated selection functions based on beta density, one-step, and two-step selection models}\label{fig:social-identity-theory-selection-curves}
+\includegraphics[width=0.75\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/social-identity-theory-selection-curves-1} \caption{Estimated selection functions based on beta function, one-step, and two-step selection models}\label{fig:social-identity-theory-selection-curves}
 \end{figure}
 
 A key advantage of selection models over other methods for diagnosing and adjusting for selective reporting bias is that they allow for inclusion of potential moderator variables as predictors of average effect size. This feature allows meta-analysts to investigate whether selective reporting bias varies across study characteristics or, conversely, whether suspected moderator effects persist after adjusting for selection.
-In the original meta-analysis, Steffens and colleagues (Steffens et al., 2021) examined whether the relationship between prototypicality and leadership outcomes was moderated by the target leader's role.
-Specifically, they coded whether the target person occupied a formal leadership role (e.g., a supervisor, political leader, or CEO) or held a nonformal leadership position (e.g., a group member or candidate for a role).
-They found that the leader prototypicality--outcome relationship is significantly stronger for leaders in formal leadership roles than for those occupying nonformal roles.
+The original meta-analysis examined whether the relationship between prototypicality and leadership outcomes was moderated by whether the target person occupied a formal leadership role (e.g., a supervisor, political leader, or CEO) or held a nonformal leadership position (e.g., a group member or candidate for a role).
+They found that the leader prototypicality--outcome relationship was significantly stronger for leaders in formal leadership roles than for those occupying nonformal roles\textsuperscript{34}.
 We investigated whether this moderating effect remains after adjusting for selective reporting.
 
-We reran all four models using target leader's role as a moderator (Steffens et al., 2021).
+We reran all four models using target leader's role as a moderator\textsuperscript{34}.
 Based on a random effects meta-regression without adjustment for selective reporting, the relationship for leaders in nonformal roles produced an average effect size of 0.25, 95\% CI {[}0.16, 0.35{]}.
 The average effect for leaders in formal roles was larger by 0.19 SD, 95\% CI {[}0.08, 0.30{]}, which was statistically distinct from zero \((p = 0.0014)\).
 The unadjusted estimate of heterogeneity was \(\tau = 0.28\), similar to the summary meta-analysis.
 
 The lower panel of Table \ref{tab:social-identity-theory-res} reports parameter estimates from the corresponding selection models that include target leader's role as a predictor.
 The \(\beta_1\) coefficient estimates represent differences in average effects between leaders in formal versus nonformal roles, which were all statistically significant.
-Compared to the unadjusted model's estimated difference of 0.19, the beta-density model estimated a substantially larger difference of 0.34, whereas the two-step model yielded a difference of 0.26 and the one-step model remained unchanged at 0.19.
+Compared to the unadjusted model's estimated difference of 0.19, the beta function model estimated a substantially larger difference of 0.33, whereas the two-step model yielded a difference of 0.26 and the one-step model remained unchanged at 0.19.
 This suggests that the moderating effect of leader status is robust to selective reporting; however, the advantage for formal leaders may actually be underestimated when selective reporting bias is ignored.
-Moreover, the selection models lead to different conclusions about the average effects for leaders in nonformal roles (\(\beta_0\)). The estimate from the beta-density model is not statistically distinct from zero and is substantially smaller than the estimate from the unadjusted model.
+Moreover, the selection models lead to different conclusions about the average effects for leaders in nonformal roles (\(\beta_0\)). The estimate from the beta function model is not statistically distinct from zero and is substantially smaller than the estimate from the unadjusted model.
 In contrast, the estimated average effects for the reference group in the step-function selection models remain statistically significant, though they vary in magnitude.
-Selection parameter estimates are very similar to the estimates from the corresponding summary meta-analysis models.
+Selection parameter estimates are very similar to the estimates from the corresponding summary models that do not include predictors.
 
-The results of this application demonstrate that the choice of a smooth versus discrete selection function can lead to different conclusions regarding the magnitude and significance of adjusted effects. The beta-density selection model's ability to capture a continuous range of selection probabilities provides a flexible alternative to the step-wise form of selection assumed by step-function selection model, particularly when reporting bias does not follow rigid significance thresholds.
-The fact that the beta-density model identified a larger moderator effect and a near-zero baseline effect highlights how a continuous function can reveal nuanced patterns that may be obscured by the pre-defined thresholds of discrete models.
-To investigate the performance of these models more systematically, we conducted simulations across a wide range of conditions, focusing on the comparative performance of the beta-density and step-function specifications and their robustness to misspecification of the selection function.
+The results of this application demonstrate that the choice of a smooth versus discrete selection function can lead to different conclusions regarding the magnitude and significance of adjusted effects. The beta function selection model's ability to capture a continuous range of selection probabilities provides a flexible alternative to the step-wise form of selection assumed by step-function selection model, particularly when reporting bias does not follow rigid significance thresholds.
+The fact that the beta function model identified a larger moderator effect and a near-zero baseline effect highlights how a continuous function can reveal nuanced patterns that may be obscured by the pre-defined thresholds of discrete models.
+To investigate the performance of these models more systematically, we conducted simulations across a wide range of conditions, focusing on the comparative performance of the beta function and step-function specifications and their robustness to misspecification of the selection function.
 
 \section{Simulation Methods}\label{simulation-methods}
 
-We conducted a Monte Carlo simulation study to assess the performance of the marginal beta-density selection model and to investigate whether the form of the assumed selection mechanism matters for estimation of average effect size.
+We conducted a Monte Carlo simulation study to assess the performance of the marginal beta function selection model and to investigate whether the form of the assumed selection mechanism matters for estimation of average effect size.
 The simulations covered a wide range of conditions in which primary studies contributed multiple, statistically dependent effect size estimates.
-We compared estimates based on the beta density model to estimates generated from three existing methods: (1) a new version of the correlated hierarchical effects model with inverse sampling-covariance weights (CHE-ISCW), which accounts for dependency but not selective reporting (M. Chen \& Pustejovsky, 2025); (2) the PET-PEESE method, which addresses selective reporting and has been adapted to handle dependent data structures (Stanley \& Doucouliagos, 2014); and (3) a step-function selection model that accounts for both selective reporting and dependent effects (Pustejovsky, Citkowicz, et al., 2025).
+We compared estimates based on the beta function model to estimates generated from three existing methods: (1) a new version of the correlated hierarchical effects model with inverse sampling-covariance weights (CHE-ISCW), which accounts for dependency but not selective reporting\textsuperscript{20}; (2) the PET-PEESE method, which addresses selective reporting and has been adapted to handle dependent data structures\textsuperscript{19}; and (3) a step-function selection model that accounts for both selective reporting and dependent effects\textsuperscript{16}.
 We evaluated the model estimates based on convergence rates, bias, accuracy, confidence interval coverage, and confidence interval width for estimating the average effect size of the unselected distribution.
 We evaluated bootstrap confidence interval performance under a narrower set of conditions to limit computational burden.
 
-Simulations were conducted in R Version 4.4.0 (R Core Team, 2023) using the high-throughput computing cluster at the University of Wisconsin--Madison (Center for High Throughput Computing, 2006).
-The code relied on several R packages, including metafor (Viechtbauer, 2010), clubSandwich (Pustejovsky, 2024), simhelpers (Joshi \& Pustejovsky, 2024), optimx (Nash \& Varadhan, 2011), and tidyverse (Wickham et al., 2019).
+Simulations were conducted in R Version 4.4.0\textsuperscript{35} using the high-throughput computing cluster at the University of Wisconsin--Madison\textsuperscript{39}.
+The code relied on several R packages, including metafor\textsuperscript{36}, clubSandwich\textsuperscript{40}, simhelpers\textsuperscript{41}, optimx\textsuperscript{42}, and tidyverse\textsuperscript{43}.
 
 \subsection{Data generation}\label{data-generation}
 
-We generated simulated data using an approach similar to prior work (Pustejovsky, Citkowicz, et al., 2025), with the key difference that effect size estimates were selected for inclusion based on the beta-density selection model. For each simulated meta-analysis, we generated a pool of primary studies using a correlated-and-hierarchical effects model, with effect size estimates selected for inclusion according to probabilities defined by the beta-density selection model. Each study followed a two-group design, with sample sizes and numbers of effect sizes per study drawn from an empirical distribution based on the What Works Clearinghouse database. We generated outcome correlations across studies by sampling from a beta distribution with mean \(\rho\) and standard deviation 0.05, then assumed a constant correlation between pairs of outcomes within a study.
+We generated simulated data using an approach similar to prior work\textsuperscript{16}, with the key difference that effect size estimates were selected for inclusion based on the beta function selection model. For each simulated meta-analysis, we generated a pool of primary studies using a correlated-and-hierarchical effects model, with effect size estimates selected for inclusion according to probabilities defined by the beta function selection model. Each study followed a two-group design, with sample sizes and numbers of effect sizes per study drawn from an empirical distribution based on the What Works Clearinghouse database. We generated outcome correlations across studies by sampling from a beta distribution with mean \(\rho\) and standard deviation 0.05, then assumed a constant correlation between pairs of outcomes within a study.
 
-Within each study, we simulated a study-level average effect size \(\delta_j\) from a normal distribution with mean \(\mu\) and variance \(\tau^2_B\), then generated individual effect size parameters from a normal distribution centered at \(\delta_j\) with variance \(\omega^2\). Using these parameters, we drew multivariate normal outcomes for participants equally divided into treatment and control groups and computed standardized mean differences with Hedges's \(g\) small sample bias correction. One-sided \(p\)-values were computed for each effect size, and individual effect sizes were then selected for inclusion in the dataset, with selection probabilities determined by the beta-density selection model with parameters \(\lambda_1,\lambda_2\).
+Within each study, we simulated a study-level average effect size \(\delta_j\) from a normal distribution with mean \(\mu\) and variance \(\tau^2_B\), then generated individual effect size parameters from a normal distribution centered at \(\delta_j\) with variance \(\omega^2\). Using these parameters, we drew multivariate normal outcomes for participants equally divided into treatment and control groups and computed standardized mean differences with Hedges's \(g\) small sample bias correction. One-sided \(p\)-values were computed for each effect size, and individual effect sizes were then selected for inclusion in the dataset, with selection probabilities determined by the beta function selection model with parameters \(\lambda_1,\lambda_2\).
 We repeated this process until the simulated meta-analytic dataset included at total of \(J\) studies with at least one observed result.
 
 \subsection{Estimation methods}\label{estimation-methods}
 
-We estimated the beta-density selection model using the proposed PML approach with the prior penalties described in Appendix \ref{prior-specification}.
+We estimated the beta function selection model using the proposed PML approach with the prior penalties described in Appendix \ref{prior-specification}.
 We calculated cluster-robust standard errors using large-sample sandwich formulas. For a subset of simulation conditions, we also examined percentile confidence intervals based on the two-stage bootstrap. To maintain computational feasibility, we used \(B = 399\) bootstrap replications of each estimator.
 
-We compared the performance of the beta-density selection model to three other methods.
-First, we estimated a summary meta-analysis model using the CHE-ISCW approach (M. Chen \& Pustejovsky, 2025), which accounts for effect size dependence but does not adjust for selective reporting.
+We compared the performance of the beta function selection model to three other methods.
+First, we estimated a summary meta-analysis model using the CHE-ISCW approach\textsuperscript{20}, which accounts for effect size dependence but does not adjust for selective reporting.
 This method fits a CHE working model, but it allocates more weight to studies with smaller sampling variances by using generalized least squares with weighting matrices that are the inverse of the variance-covariance matrix of the sampling errors only.
-Following common practice in applied meta-analysis, we assumed a constant correlation of 0.80 within the working model, which aligns with the default correlation structure used in the \texttt{robumeta} package (Fisher, Tipton, \& Zhang, 2024). This leads to a degree of misspecification when the average correlation used in the data-generating process differs from 0.80.
+Following common practice in applied meta-analysis, we assumed a constant correlation of 0.80 within the working model, which aligns with the default correlation structure used in the \texttt{robumeta} package\textsuperscript{44}. This leads to a degree of misspecification when the average correlation used in the data-generating process differs from 0.80.
 We computed confidence intervals for the average effect size using cluster-robust variance estimation with the CR2 small-sample correction and Satterthwaite degrees of freedom.
 
-Second, we estimated a variation of the PET/PEESE model originally proposed by Stanley and Doucouliagos (Stanley \& Doucouliagos, 2014), adapted to handle dependent effect sizes. The PET model regresses effect size estimates on their standard errors, while the PEESE model uses sampling variances instead.
+Second, we estimated a variation of the PET/PEESE model originally proposed by Stanley and Doucouliagos\textsuperscript{19}, adapted to handle dependent effect sizes. The PET model regresses effect size estimates on their standard errors, while the PEESE model uses sampling variances instead.
 Both models were estimated using the same working model assumptions as the CHE-ISCW model, including the assumed 0.80 correlation, with CR2 cluster-robust standard errors.
-Following established conventions (Stanley \& Doucouliagos, 2014), we used the PET estimate if it was not statistically distinguishable from zero at an \(\alpha\)-level of 0.10; otherwise, we used the PEESE estimate.
+Following established conventions\textsuperscript{19}, we used the PET estimate if it was not statistically distinguishable from zero at an \(\alpha\)-level of 0.10; otherwise, we used the PEESE estimate.
 
-Third, we estimated the step-function selection model using the PML approach. For estimating the step-function models, we used the same prior penalty terms as in prior simulation studies (Pustejovsky, Citkowicz, et al., 2025); the prior penalties for \(\boldsymbol\beta\) and \(\tau^2\) are identical to those used for the beta-density model.
+Third, we estimated the step-function selection model using the PML approach. For estimating the step-function models, we used the same prior penalty terms as in prior simulation studies\textsuperscript{16}; the prior penalties for \(\boldsymbol\beta\) and \(\tau^2\) are identical to those used for the beta function model.
 We estimated two step-function selection models: (1) a one-step selection model with a single step at \(\alpha_1 = 0.025\), and (2) a two-step selection model with steps at \(\alpha_1 = 0.025\) and \(\alpha_2 = 0.500\).
-Like the beta-density selection model, the one-step and two-step models are \(p\)-value selection models designed to address selective reporting, they are models for the marginal rather than joint distribution of estimates within studies, and they use cluster-robust variance estimation or bootstrapping to account for dependency.
-The main distinction between the selection models lies in the assumed functional form of the selection mechanism. Fitting the step-function models to data simulated under a beta-density selection process allows us to assess how robust these models are to misspecification of the selection function and whether the form of selection affects their performance.
+Like the beta function selection model, the one-step and two-step models are \(p\)-value selection models designed to address selective reporting, they are models for the marginal rather than joint distribution of estimates within studies, and they use cluster-robust variance estimation or bootstrapping to account for dependency.
+The main distinction between the selection models lies in the assumed functional form of the selection mechanism. Fitting the step-function models to data simulated under a beta function selection process allows us to assess how robust these models are to misspecification of the selection function and whether the form of selection affects their performance.
 
 \subsection{Experimental design}\label{experimental-design}
 
-We examined performance across a range of simulation conditions, summarized in Table \ref{tab:sim-design}. Manipulated parameters included overall average standardized mean difference (\(\mu\)), between-study heterogeneity (\(\tau_B\)), ratio of within- to between-study heterogeneity (\(\omega^2 / \tau^2\)), average correlation between outcomes (\(\rho\)), probability of selection for non-affirmative results (\(\lambda_1, \lambda_2\)), and number of observed studies (\(J\)). The full simulation crossed all parameter values for a total of \(4 \times 4 \times 2 \times 2 \times 5 \times 4 = 1,280\) conditions. For the more computationally intensive bootstrap simulations, we limited the design to a smaller subset of \(4 \times 2 \times 2 \times 1 \times 3 \times 3 = 144\) conditions, focusing on smaller meta-analyses and reducing values for factors where results were stable (e.g., \(\tau = 0.15\)). For each condition, we generated 2,000 replications.
+We examined performance across a range of simulation conditions, summarized in Table \ref{tab:sim-design}. Manipulated parameters included overall average standardized mean difference (\(\mu\)), between-study heterogeneity (\(\tau_B\)), ratio of within- to between-study heterogeneity (\(\omega^2 / \tau^2\)), average correlation between outcomes (\(\rho\)), selection parameters (\(\lambda_1, \lambda_2\)), and number of observed studies (\(J\)). The full simulation crossed all parameter values for a total of \(4 \times 4 \times 2 \times 2 \times 5 \times 4 = 1,280\) conditions. For the more computationally intensive bootstrap simulations, we limited the design to a smaller subset of \(4 \times 2 \times 2 \times 1 \times 3 \times 3 = 144\) conditions, focusing on smaller meta-analyses and reducing values for factors where results were stable (e.g., \(\tau = 0.15\)). For each condition, we generated 2,000 replications.
 
 \begin{table}[tb]
 \centering
@@ -526,28 +563,28 @@ Overall average SMD ($\mu$) & 0.0, 0.2, 0.4, 0.8 & 0.0, 0.2, 0.4, 0.8\\
 Between-study heterogeneity ($\tau_B$) & 0.05, 0.15, 0.30, 0.45 & 0.05, 0.30\\
 Heterogeneity ratio ($\omega^2 / \tau^2$) & 0.0, 0.5 & 0.0, 0.5\\
 Average correlation between outcomes ($\rho$) & 0.40, 0.80 & 0.80\\
-Probability of selection for non-affirmative effects ($\lambda_1, \lambda_2$) & (0.02, 0.90), (0.10, 0.90), (0.20, 0.90), (0.50, 0.90), (1.00, 1.00) & (0.20, 0.90), (0.50, 0.90), (1.00, 1.00)\\
+Selection parameters ($\lambda_1, \lambda_2$) & (0.02, 0.90), (0.10, 0.90), (0.20, 0.90), (0.50, 0.90), (1.00, 1.00) & (0.20, 0.90), (0.50, 0.90), (1.00, 1.00)\\
 \addlinespace
 Number of observed studies ($J$) & 15, 30, 60, 90 & 15, 30, 60\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In the full simulation, we varied \(\mu\) from 0.0 to 0.80, reflecting the range of effects observed in a large-scale review of education randomized controlled trials (Kraft, 2020), and \(\tau\) from 0.05 (minimal heterogeneity) to 0.45 (substantial heterogeneity). Within-study heterogeneity was specified relative to between-study heterogeneity using a ratio of \(\omega^2 / \tau_B^2\) equal to 0 (no within-study heterogeneity) or 0.5.
+In the full simulation, we varied \(\mu\) from 0.0 to 0.80, reflecting the range of effects observed in a large-scale review of education randomized controlled trials\textsuperscript{45}, and \(\tau\) from 0.05 (minimal heterogeneity) to 0.45 (substantial heterogeneity). Within-study heterogeneity was specified relative to between-study heterogeneity using a ratio of \(\omega^2 / \tau_B^2\) equal to 0 (no within-study heterogeneity) or 0.5.
 
 To assess the impact of working model misspecification, we manipulated the average within-study correlation \(\rho\) across two levels: 0.80 (the default used in RVE software and correctly specified when \(\rho = 0.80\)) and 0.40 (inducing misspecification in the CHE-ISCW and PET-PEESE working models).
 
-Selective reporting was modeled as the probability of selecting non-affirmative results based on the parameters of the beta-density. We considered five levels of selective reporting, including no selection (\(\lambda_1 = 1.00, \lambda_2 = 1.00\)), moderate selection (\(\lambda_1 = 0.50, \lambda_2 = 0.90\)), strong selection (\(\lambda_1 = 0.20, \lambda_2 = 0.90\)), very strong selection (\(\lambda_1 = 0.10, \lambda_2 = 0.90\)), and extreme selection (\(\lambda_1 = 0.02, \lambda_2 = 0.90\)).
+Selective reporting was modeled as the probability of selecting non-affirmative results based on the parameters of the beta function. We considered five levels of selective reporting, including no selection (\(\lambda_1 = 1.00, \lambda_2 = 1.00\)), moderate selection (\(\lambda_1 = 0.50, \lambda_2 = 0.90\)), strong selection (\(\lambda_1 = 0.20, \lambda_2 = 0.90\)), very strong selection (\(\lambda_1 = 0.10, \lambda_2 = 0.90\)), and extreme selection (\(\lambda_1 = 0.02, \lambda_2 = 0.90\)).
 
-We varied the number of observed studies (\(J\)) from 15 to 90, covering the typical size of meta-analyses in education and psychology (Tipton, Pustejovsky, \& Ahmadi, 2019).
+We varied the number of observed studies (\(J\)) from 15 to 90, covering the typical size of meta-analyses in education and psychology\textsuperscript{46}.
 We simulated primary study sample sizes based on the empirical distribution in the What Works Clearinghouse database. The sample sizes in the database ranged from 37 to 2,295 with a median of 211, and the number of effect sizes ranged from 1 to 48 with a median of 3.\footnote{
-  Prior work (Pustejovsky, Citkowicz, et al., 2025) included a condition in which the primary study sample sizes were divided by three to represent smaller studies, such as those in psychology lab settings. However, the simulation results for this condition were similar to those from the empirical distribution condition, so we have omitted it from the current simulations.}
+  Prior work\textsuperscript{16} included a condition in which the primary study sample sizes were divided by three to represent smaller studies, such as those in psychology lab settings. However, the simulation results for this condition were similar to those from the empirical distribution condition, so we have omitted it from the current simulations.}
 
 \subsection{Performance criteria}\label{performance-criteria}
 
 We evaluated each method's performance in terms of convergence rates, bias, root mean-squared error (RMSE), 95\% confidence interval coverage, and confidence interval width for the overall effect size \(\mu\). Bias reflects systematic deviation from the true parameter value, while RMSE captures both bias and sampling variability.
-For confidence intervals based on cluster-robust variance estimation, we defined coverage as the proportion of intervals that contained the true parameter value. For bootstrap intervals, we used \(B = 399\) replicates per simulation due to computational limits---fewer than ideal for applied use. To estimate practical coverage rates, we followed an approach similar to Boos and Zhang (2000): we calculated coverage for smaller subsamples (\(B = 49, 99, 199, 299\)) randomly selected without replacement from the full set of \(B = 399\) bootstraps, fit a regression of coverage on \(1/B\), and used the intercept to extrapolate expected coverage for \(B = 1999\).
-This extrapolation technique was previously evaluated and implemented (Pustejovsky, Citkowicz, et al., 2025, see Online Appendix C.3 for further details and demonstration of its performance).
+For confidence intervals based on cluster-robust variance estimation, we defined coverage as the proportion of intervals that contained the true parameter value. For bootstrap intervals, we used \(B = 399\) replicates per simulation due to computational limits---fewer than ideal for applied use. To estimate practical coverage rates, we followed an approach similar to\textsuperscript{47}: we calculated coverage for smaller subsamples (\(B = 49, 99, 199, 299\)) randomly selected without replacement from the full set of \(B = 399\) bootstraps, fit a regression of coverage on \(1/B\), and used the intercept to extrapolate expected coverage for \(B = 1999\).
+This extrapolation technique was previously evaluated and implemented\textsuperscript{16, see Online Appendix C.3 for further details and demonstration of its performance}.
 
 \subsection{Open Practices}\label{open-practices}
 
@@ -557,13 +594,13 @@ We did not make use of generative AI for any part of the study.
 
 \section{Simulation Results}\label{simulation-results}
 
-We organize our simulation results into two parts. First, we compare the performance of the beta-density selection model to the CHE-ISCW and PET/PEESE approaches. Specifically, we compare the bias and RMSE of the average effect size and the coverage rates and width of 95\% confidence intervals.
-Second, we compare the performance of the beta-density selection model to the one-step and two-step selection models to assess the robustness of these models to misspecification of the selection function.
-Additional results concerning the bias and RMSE for the marginal variance of the effect size distribution for the selection models are provided in Appendix \ref{gamma-simulation-results} and additional results on the performance of the selection parameters for the beta-density selection model are provided in Appendix \ref{zeta-simulation-results}.
+We organize our simulation results into two parts. First, we compare the performance of the beta function selection model to the CHE-ISCW and PET/PEESE approaches. Specifically, we compare the bias and RMSE of the average effect size and the coverage rates and width of 95\% confidence intervals.
+Second, we compare the performance of the beta function selection model to the one-step and two-step selection models to assess the robustness of these models to misspecification of the selection function.
+Additional results concerning the bias and RMSE for the marginal variance of the effect size distribution for the selection models are provided in Appendix \ref{gamma-simulation-results} and additional results on the performance of the selection parameters for the beta function selection model are provided in Appendix \ref{zeta-simulation-results}.
 
-\subsection{Sensitivity to Selective Reporting: Beta-Density vs.~Standard Approaches}\label{sensitivity-to-selective-reporting-beta-density-vs.-standard-approaches}
+\subsection{Sensitivity to Selective Reporting: Beta Function vs.~Standard Approaches}\label{sensitivity-to-selective-reporting-beta-function-vs.-standard-approaches}
 
-All three approaches---beta-density selection model, CHE-ISCW, and PET/PEESE---had perfect convergence rates, producing results for every replication across all \(1,280\) conditions.
+All three approaches---beta function selection model, CHE-ISCW, and PET/PEESE---had perfect convergence rates, producing results for every replication across all \(1,280\) conditions.
 
 \subsubsection{Bias}\label{bias}
 
@@ -573,7 +610,7 @@ All three approaches---beta-density selection model, CHE-ISCW, and PET/PEESE---h
 
 Figure \ref{fig:mu-bias-main} shows the bias for each method of estimating the average effect size (vertical axis) as a function of selective reporting strength (horizontal axis), average effect size (grid column), and between-study heterogeneity (\(\tau\), grid row). Each box plot summarizes variation in bias across the remaining simulation factors: the heterogeneity ratio, the correlation between effect size estimates, and the number of observed studies. Note that the vertical axis scale differs by grid row, reflecting how some methods' bias is sensitive to the level of heterogeneity.
 
-The beta-density selection model has negligible or small bias across all conditions, ranging from -0.04 to 0.18. Its bias is near or at zero for all conditions when the average effect size is non-zero or when selective reporting is moderate or absent. Bias is largest when average effect size is zero, selective reporting is very strong or extreme, and heterogeneity is moderate or large.
+The beta function selection model has negligible or small bias across all conditions, ranging from -0.04 to 0.18. Its bias is near or at zero for all conditions when the average effect size is non-zero or when selective reporting is moderate or absent. Bias is largest when average effect size is zero, selective reporting is very strong or extreme, and heterogeneity is moderate or large.
 
 In contrast, bias for the comparison methods ranges from -0.01 to 0.41 for CHE-ISCW and -0.39 to 0.36 for PET/PEESE. Both methods are generally biased when selective reporting is present.
 For CHE-ISCW, which does not directly adjust for selective reporting, bias is closest to zero when average effect size is large \((\mu = 0.8)\) and heterogeneity is low \((\tau \leq 0.15)\).
@@ -591,11 +628,11 @@ Bias is generally less pronounced for PET/PEESE than for CHE-ISCW.
 RMSE captures both bias and variability, providing an overall measure of inaccuracy. Figure \ref{fig:mu-rmse-main}, constructed in the same format as Figure \ref{fig:mu-bias-main}, shows the RMSE for each method of estimating the average effect size. Additional detail is provided in Figures \ref{fig:rmse-CHE-Beta-main} to \ref{fig:rmse-CHE-PET-main} in Appendix \ref{mu-simulation-results}, which plot the ratio of RMSEs for each pair of methods to compare their relative accuracy.
 
 Taken together, the figures indicate that no single method achieves the lowest RMSE across all conditions. Instead, each method reflects different bias--variance trade-offs.
-The beta-density selection model generally outperforms the others---achieving lower RMSE---when selective reporting is strong to extreme and \(\mu = 0\) or when selective reporting is strong to extreme, \(\mu = 0.2\), and heterogeneity is moderate to large \((\tau \geq 0.3)\).
+The beta function selection model generally outperforms the others---achieving lower RMSE---when selective reporting is strong to extreme and \(\mu = 0\) or when selective reporting is strong to extreme, \(\mu = 0.2\), and heterogeneity is moderate to large \((\tau \geq 0.3)\).
 CHE-ISCW consistently has the lowest RMSE when selective reporting is absent.
 PET/PEESE performs best when selective reporting is strong to extreme, \(\mu = 0.2\), and heterogeneity is low \((\tau \leq 0.15)\).
 
-These bias--variance trade-offs stem from the fact that CHE-ISCW is more prone to bias when selection is present because it does not make an explicit adjustment for selective reporting. In contrast, the beta-density selection model tends to produce smaller biases under such conditions. However, when selective reporting is absent, CHE-ISCW is more precise than the methods that adjust for selective reporting (i.e., the beta-density selection model and PET/PEESE). Under those conditions, the added variability introduced by estimating a selection model or PET/PEESE adjustment outweighs the minimal reduction in bias they provide.
+These bias--variance trade-offs stem from the fact that CHE-ISCW is more prone to bias when selection is present because it does not make an explicit adjustment for selective reporting. In contrast, the beta function selection model tends to produce smaller biases under such conditions. However, when selective reporting is absent, CHE-ISCW is more precise than the methods that adjust for selective reporting (i.e., the beta function selection model and PET/PEESE). Under those conditions, the added variability introduced by estimating a selection model or PET/PEESE adjustment outweighs the minimal reduction in bias they provide.
 
 \subsubsection{Confidence Interval Coverage}\label{confidence-interval-coverage}
 
@@ -605,17 +642,17 @@ These bias--variance trade-offs stem from the fact that CHE-ISCW is more prone t
 
 Figure \ref{fig:comparison-coverage-main} shows the coverage rates of 95\% confidence intervals based on large-sample cluster-robust variance approximations for the three methods.\footnote{Note that the vertical axis of Figure \ref{fig:comparison-coverage-main} is restricted to the range {[}0.5, 1.0{]}, and coverage rates of the intervals based on CHE-ISCW and PET/PEESE are not depicted when they fall below 0.5. Figure \ref{fig:comparison-coverage-full-main} in Appendix \ref{mu-simulation-results} depicts the full range of coverage rates.}
 Across most conditions, coverage rates fall well below the nominal rate of 0.95 for all methods.
-Coverage rates range from 0.58 to 0.98 for the beta-density selection model, from 0 to 0.96 for CHE-ISCW, and from 0.02 to 0.96 for PET/PEESE.
+Coverage rates range from 0.58 to 0.98 for the beta function selection model, from 0 to 0.96 for CHE-ISCW, and from 0.02 to 0.96 for PET/PEESE.
 Coverage rates increase for all methods as the number of studies (\(J\)) increases, the average effect size (\(\mu\)) increases, and heterogeneity (\(\tau\)) decreases.
-When heterogeneity is small (\(\tau \leq 0.15\)) and the average effect size is moderate to large (\(\mu \geq 0.4\)), CHE-ISCW generally has the highest coverage rates and the beta-density selection model has the lowest coverage rates.
+When heterogeneity is small (\(\tau \leq 0.15\)) and the average effect size is moderate to large (\(\mu \geq 0.4\)), CHE-ISCW generally has the highest coverage rates and the beta function selection model has the lowest coverage rates.
 
 It is important to note that the confidence intervals produced by the comparison methods are often severely miscalibrated. When CHE-ISCW and PET/PEESE are biased due to selective reporting, their intervals tend to be centered away from the true parameter. As a result, as the number of studies increases, the standard errors of the average effect size estimate-----and thus the interval widths-----shrink, causing coverage rates to decline sharply, in some cases approaching zero. This occurs more frequently when heterogeneity is moderate to large (\(\tau \geq 0.3\)) and the average effect size is small (\(\mu \leq 0.2\)), particularly for CHE-ISCW.
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/Beta-coverage-main-1} \caption{Coverage levels of confidence intervals for the average effect size estimated using the beta-density selection model, by method, number of studies, average SMD, and between-study heterogeneity. Dashed lines correspond to the nominal confidence level of 0.95.}\label{fig:Beta-coverage-main}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/Beta-coverage-main-1} \caption{Coverage levels of confidence intervals for the average effect size estimated using the beta function selection model, by method, number of studies, average SMD, and between-study heterogeneity. Dashed lines correspond to the nominal confidence level of 0.95.}\label{fig:Beta-coverage-main}
 \end{sidewaysfigure}
 
-Figure \ref{fig:Beta-coverage-main} depicts the coverage rates of 95\% confidence intervals for the average effect size estimated using the beta-density selection model, comparing intervals based on the large-sample cluster-robust variance method and the two-stage percentile bootstrap method.
+Figure \ref{fig:Beta-coverage-main} depicts the coverage rates of 95\% confidence intervals for the average effect size estimated using the beta function selection model, comparing intervals based on the large-sample cluster-robust variance method and the two-stage percentile bootstrap method.
 Due to the computational demands of bootstrapping, we evaluated the bootstrap confidence intervals under a more limited range of data-generating conditions, including a maximum sample size of \(J = 60\).
 Although neither method achieves exact nominal coverage across all conditions, the two-stage percentile bootstrap intervals consistently yield better coverage rates than those based on the large-sample cluster-robust variance method.
 
@@ -626,16 +663,16 @@ Although neither method achieves exact nominal coverage across all conditions, t
 \end{sidewaysfigure}
 
 Figure \ref{fig:comparison-CI-width-main} shows the average widths of 95\% confidence intervals for selected methods.
-For the beta-density selection model, we depict the width of the intervals based on both the large-sample CRVE and the two-stage percentile bootstrap methods. We also include the widths of CRVE-based intervals for CHE-ISCW and PET/PEESE for comparison purposes, even though these have coverage levels that are often unacceptably low.
+For the beta function selection model, we depict the width of the intervals based on both the large-sample CRVE and the two-stage percentile bootstrap methods. We also include the widths of CRVE-based intervals for CHE-ISCW and PET/PEESE for comparison purposes, even though these have coverage levels that are often unacceptably low.
 
 The average width of the intervals is strongly affected by the degree of heterogeneity and number of studies, with confidence interval width narrowing as heterogeneity (\(\tau\)) decreases and as the number of studies (\(J\)) increases across all methods.
-CHE-ISCW generally produces the narrowest confidence intervals, followed by the beta-density selection model with CRVE confidence intervals.
+CHE-ISCW generally produces the narrowest confidence intervals, followed by the beta function selection model with CRVE confidence intervals.
 However, neither of these confidence intervals have acceptable coverage levels.
-PET/PEESE and the beta-density selection model using the two-stage percentile bootstrap method produce wider confidence intervals, but only the latter intervals have acceptable coverage levels across a broad range of conditions. Generally, the bootstrap intervals for the beta-density model are wider than those produced by PET/PEESE when there is only small heterogeneity \((\tau = .05)\) but more similar in width (and sometimes smaller than the PET/PEESE intervals) when heterogeneity is higher \(\tau = 0.30\).
+PET/PEESE and the beta function selection model using the two-stage percentile bootstrap method produce wider confidence intervals, but only the latter intervals have acceptable coverage levels across a broad range of conditions. Generally, the bootstrap intervals for the beta function model are wider than those produced by PET/PEESE when there is only small heterogeneity \((\tau = .05)\) but more similar in width (and sometimes smaller than the PET/PEESE intervals) when heterogeneity is higher \(\tau = 0.30\).
 
-\subsection{Robustness to Selection Function Misspecification: Beta-Density vs.~Step Models}\label{robustness-to-selection-function-misspecification-beta-density-vs.-step-models}
+\subsection{Robustness to Selection Function Misspecification: Beta Function vs.~Step Models}\label{robustness-to-selection-function-misspecification-beta-function-vs.-step-models}
 
-Across all 1,280 conditions, convergence rates were 100\% for the beta-density selection model and over 99\% for the one-step and two-step selection models.
+Across all 1,280 conditions, convergence rates were 100\% for the beta function selection model and over 99\% for the one-step and two-step selection models.
 
 \subsubsection{Bias}\label{bias-1}
 
@@ -643,7 +680,7 @@ Across all 1,280 conditions, convergence rates were 100\% for the beta-density s
 \includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/mu-bias-miss-1} \caption{Bias of the average effect size by method, selection probability, average SMD, and between-study heterogeneity}\label{fig:mu-bias-miss}
 \end{sidewaysfigure}
 
-Figure \ref{fig:mu-bias-miss} displays the bias for the three selection models. Across most conditions, bias is consistently closer to zero when the average effect size is estimated using the beta-density selection model compared to the step-function selection models. Among the step-function selection models, the two-step model generally outperforms the one-step model, although both are prone to bias when the selection process is misspecified. The main exception occurs when average effect size is moderate to large \((\mu \geq 0.4)\) and heterogeneity is low \((\tau \leq 0.15)\), in which case all three models exhibit essentially zero bias. This pattern of biases is consistent with the fact that the data were generated under a beta-density selection process. The step-function selection models, particularly the one-step model, are not robust to misspecification of the selection mechanism under conditions where selective reporting produces meaningful bias.
+Figure \ref{fig:mu-bias-miss} displays the bias for the three selection models. Across most conditions, bias is consistently closer to zero when the average effect size is estimated using the beta function selection model compared to the step-function selection models. Among the step-function selection models, the two-step model generally outperforms the one-step model, although both are prone to bias when the selection process is misspecified. The main exception occurs when average effect size is moderate to large \((\mu \geq 0.4)\) and heterogeneity is low \((\tau \leq 0.15)\), in which case all three models exhibit essentially zero bias. This pattern of biases is consistent with the fact that the data were generated under a beta function selection process. The step-function selection models, particularly the one-step model, are not robust to misspecification of the selection mechanism under conditions where selective reporting produces meaningful bias.
 
 \subsubsection{Root Mean-Squared Error}\label{root-mean-squared-error-1}
 
@@ -651,8 +688,8 @@ Figure \ref{fig:mu-bias-miss} displays the bias for the three selection models. 
 \includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/mu-rmse-miss-1} \caption{Root mean-squared error of the average effect size by method, selection probability, average SMD, and between-study heterogeneity}\label{fig:mu-rmse-miss}
 \end{sidewaysfigure}
 
-Figure \ref{fig:mu-rmse-miss} presents the RMSE for the three selection models and highlights a trade-off between model complexity and precision. When \(\mu = 0\) and selective reporting is strong to extreme, the results mirror the bias results pattern: the correctly specified beta-density selection model provides more accurate estimates than the step-function selection models, and the two-step model performs better than the one-step model. However, the relative performance shifts under other conditions.
-For instance, when \(\mu = 0.4\), selective reporting is strong to extreme, and heterogeneity is moderate to large (\(\tau \geq 0.30\)), the two-step model yields estimates with lower RMSE than the beta-density model, even though the two-step model is misspecified.
+Figure \ref{fig:mu-rmse-miss} presents the RMSE for the three selection models and highlights a trade-off between model complexity and precision. When \(\mu = 0\) and selective reporting is strong to extreme, the results mirror the bias results pattern: the correctly specified beta function selection model provides more accurate estimates than the step-function selection models, and the two-step model performs better than the one-step model. However, the relative performance shifts under other conditions.
+For instance, when \(\mu = 0.4\), selective reporting is strong to extreme, and heterogeneity is moderate to large (\(\tau \geq 0.30\)), the two-step model yields estimates with lower RMSE than the beta function model, even though the two-step model is misspecified.
 When average effect size is moderate or large (\(\mu \geq 0.4\)), selective reporting is absent to moderate, and heterogeneity is moderate to large (\(\tau \geq 0.30\)), the simpler, one-step model has a slight accuracy advantage over both alternatives, despite being misspecified.
 When \(\mu = 0.2\), results are mixed.
 RMSE is similar across all three models when average effect size is moderate to large (\(\mu \geq 0.4\)) and heterogeneity is low (\(\tau \leq 0.15\)) because selective reporting produces little or no bias under these conditions.
@@ -667,7 +704,7 @@ Figure \ref{fig:PML-coverage-miss} shows the coverage rates of 95\% confidence i
 Based on the results above, we focus on the coverage rates of the two-stage percentile bootstrap confidence intervals, as they consistently yielded coverage rates better than those from the large-sample cluster-robust variance method.
 Figure \ref{fig:comparison-coverage-full-miss} in Appendix \ref{mu-simulation-results} depicts the coverage rates based on cluster-robust variance approximations.
 
-The beta-density selection model generally provides coverage levels that are closer to nominal than the two step-function models, with coverage levels improving towards the nominal level as the number of studies increases.
+The beta function selection model generally provides coverage levels that are closer to nominal than the two step-function models, with coverage levels improving towards the nominal level as the number of studies increases.
 The step-function selection models have lower coverage rates, particularly for stronger levels of selective reporting or when average effect size is smaller (\(\mu \leq 0.2\)).
 Of the two step-function selection models, coverage is generally better for the two-step model because of its greater flexibility to approximate the true selection process.
 However, the confidence intervals produced by both step-function selection models are sometimes very poorly calibrated and do not necessarily improve with larger sample sizes---especially under conditions of strong selection and small effect size where selective reporting leads to stronger bias.
@@ -676,75 +713,96 @@ However, the confidence intervals produced by both step-function selection model
 
 Appendix Figure \ref{fig:PML-CI-width-miss} shows the average widths of 95\% confidence intervals based on two-stage bootstrap percentile intervals for the three models.
 We again focus on confidence intervals based on the two-stage percentile bootstrap method, as it consistently yielded coverage rates better than those from the large-sample cluster-robust variance method.
-The beta-density selection model generally produces wider confidence intervals than the two step-function models, and the two-step model produces wider confidence intervals than the one-step model. The average width of the intervals decreases as average effect size (\(\mu\)) and number of studies (\(J\)) each increase across all methods; however, the reduction in width is greatest for the beta-density selection model.
+The beta function selection model generally produces wider confidence intervals than the two step-function models, and the two-step model produces wider confidence intervals than the one-step model. The average width of the intervals decreases as average effect size (\(\mu\)) and number of studies (\(J\)) each increase across all methods; however, the reduction in width is greatest for the beta function selection model.
 
 \section{Discussion}\label{discussion}
 
 A persistent challenge in meta-analysis is the prevalence of dependent data structures, such as arise when primary studies report results for multiple outcomes or multiple samples.
 Methods for summary meta-analysis of dependent effect sizes are now well-developed, but there are fewer available methods for investigating selective reporting bias with dependent data structures.
-Approximate adjustment methods based on Egger-style regression have recently been adapted to accommodate dependent effects (M. Chen \& Pustejovsky, 2025), but more principled approaches such as p-value selection models were, until recently, limited to meta-analyses with independent effects.
-In this work, we developed and evaluated a marginal beta-density selection model, extending a model proposed by Citkowicz and Vevea (2017) for meta-analyses with independent effects. To accommodate dependent effects, we followed a strategy established in our previous work on the step-function selection model (Pustejovsky, Citkowicz, et al., 2025), in which we focus on modeling the marginal distribution of effect size estimates and handle dependence using CRVE or clustered bootstrapping.
+Approximate adjustment methods based on Egger-style regression have recently been adapted to accommodate dependent effects\textsuperscript{20}, but more principled approaches such as p-value selection models were, until recently, limited to meta-analyses with independent effects.
+In this work, we developed and evaluated a marginal beta function selection model, extending a model proposed by\textsuperscript{18} for meta-analyses with independent effects. To accommodate dependent effects, we followed a strategy established in our previous work on the step-function selection model\textsuperscript{16}, in which we focus on modeling the marginal distribution of effect size estimates and handle dependence using CRVE or clustered bootstrapping.
 
 Modeling the \emph{marginal} distribution of effect sizes amounts to treating all effects as if they were independent observations for purposes of parameter estimation. This strategy is pragmatic because it avoids the need for complex assumptions about the joint selection process of a set of effects generated in a given study and sidesteps the high-dimensional integration that would be required for multivariate selection models. Pairing this ``working independence'' assumption with cluster-robust variance estimation or clustered bootstrapping provides a feasible strategy that accounts for the dependence structure of the data during the inference stage. Under this framework, the marginal model provides the point estimates but deliberately ignores the dependence structure, while CRVE or bootstrapping provides approximate assessments of uncertainty that adjust for within-study dependence.
 
-Our earlier work demonstrated that this framework works well with marginal step-function selection models (Pustejovsky, Citkowicz, et al., 2025).
-By incorporating the beta-density selection function (Citkowicz \& Vevea, 2017) into the marginal modeling framework, we provide a distinct and complementary representation of the selection process.
+Our earlier work demonstrated that this framework works well with marginal step-function selection models\textsuperscript{16}.
+By incorporating the beta function selection function\textsuperscript{18} into the marginal modeling framework, we provide a distinct and complementary representation of the selection process.
 The step-function selection model assumes that selection probabilities are piecewise-constant, only shifting at specific, pre-specified threshold \(p\)-values.
-The beta-density selection model offers a flexible alternative for capturing smoothly varying selection probabilities, without requiring meta-analysts to identify specific \(p\)-value thresholds a priori.
+The beta function selection model offers a flexible alternative for capturing smoothly varying selection probabilities, without requiring meta-analysts to identify specific \(p\)-value thresholds a priori.
 Using only two selection parameters, this approach allows for a parsimonious representation of subtle, non-linear reporting patterns that would be difficult to approximate by a fixed-threshold step function model.
 
-Our simulations extend prior work in several ways. First, we considered how well the marginal beta-density model works when the data-generating process involves dependent effect size estimates that are selectively reported following a process that is compatible with the assumptions of the beta-density model---scenarios that are relatively favorable for the proposed approach.
-Across all simulation conditions examined, the beta-density selection model demonstrated negligible or small bias and consistently outperformed CHE-ISCW and PET/PEESE in capturing the true average effect.
+Our simulations extend prior work in several ways. First, we considered how well the marginal beta function model works when the data-generating process involves dependent effect size estimates that are selectively reported following a process that is compatible with the assumptions of the beta function model---scenarios that are relatively favorable for the proposed approach.
+Across all simulation conditions examined, the beta function selection model demonstrated negligible or small bias and consistently outperformed CHE-ISCW and PET/PEESE in capturing the true average effect.
 However, results regarding RMSE revealed a trade-off between bias reduction and model complexity.
-The beta-density model achieved the lowest RMSE under conditions of strong or extreme selection (specifically, when \(\mu = 0\), or when \(\mu = 0.2\) and heterogeneity was moderate to large), but the CHE-ISCW estimator was more accurate under conditions where selective reporting did not lead to a high degree of censoring (i.e., either because selective reporting was absent or because primary studies had high power).
-This trade-off arises because the added variability introduced by estimating the beta-density selection model outweighs its minimal bias reduction under conditions with weak selective reporting, a pattern that is consistent with prior simulations of the marginal step function model (M. Chen \& Pustejovsky, 2025; Pustejovsky, Citkowicz, et al., 2025).
+The beta function model achieved the lowest RMSE under conditions of strong or extreme selection (specifically, when \(\mu = 0\), or when \(\mu = 0.2\) and heterogeneity was moderate to large), but the CHE-ISCW estimator was more accurate under conditions where selective reporting did not lead to a high degree of censoring (i.e., either because selective reporting was absent or because primary studies had high power).
+This trade-off arises because the added variability introduced by estimating the beta function selection model outweighs its minimal bias reduction under conditions with weak selective reporting, a pattern that is consistent with prior simulations of the marginal step function model\textsuperscript{16,20}.
 Regarding inference, we found that large-sample CRVE confidence intervals for all methods had coverage below the nominal 95\% rate---particularly for CHE-ISCW and PET/PEESE because they centered on biased estimates.
-In contrast, two-stage percentile bootstrap confidence intervals for the beta-density model parameters worked much better, consistently providing the most reliable coverage levels.
+In contrast, two-stage percentile bootstrap confidence intervals for the beta function model parameters worked much better, consistently providing the most reliable coverage levels.
 
 The second part of our simulations examined the robustness of the previously developed marginal step-function selection model to functional misspecification.
-In particular, we examined whether single-step or two-step marginal selection models could provide an adequate approximation to a more complex form of selection process based on the beta density model.
-Because the data were generated via the smooth beta density process, the beta model estimate of average effect was naturally less biased than the estimates based on step-function models.
+In particular, we examined whether single-step or two-step marginal selection models could provide an adequate approximation to a more complex form of selection process based on the beta function model.
+Because the data were generated via the smooth beta function, the beta model estimate of average effect was naturally less biased than the estimates based on step-function models.
 The one-step model produced biased estimates and miscalibrated, overly narrow confidence intervals under many conditions.
 The two-step model was less biased, suggesting that its more flexible specification allowed for a closer approximation to the true selection process, but still did not provide adequately calibrated confidence intervals.
-However, the estimates of average effect from the mis-specfied step-function models were sometimes more accurate (with lower RMSE) than estimates from the beta density model, particularly under conditions with milder selective reporting.
-In conditions where the true average effect was moderate or large and selection was not extreme, even the simpler one-step model had lower RMSE than the beta-density model.
-Even though the beta density model has the same number of parameters as the two-step model, its parameters appear to be more difficult to estimate except under strong or extreme levels of selection.
-This suggests that the beta density model may be most useful for larger meta-analyses, with more information available for estimating the functional form of the selection process.
+However, the estimates of average effect from the misspecified step-function models were sometimes more accurate (with lower RMSE) than estimates from the beta function model, particularly under conditions with milder selective reporting.
+In conditions where the true average effect was moderate or large and selection was not extreme, even the simpler one-step model had lower RMSE than the beta function model.
+Even though the beta function model has the same number of parameters as the two-step model, its parameters appear to be more difficult to estimate except under strong or extreme levels of selection.
+This suggests that the beta function model may be most useful for larger meta-analyses, with more information available for estimating the functional form of the selection process.
 
 \subsection{Limitations and Future Directions}\label{limitations-and-future-directions}
 
 A primary limitation of the current study is that we have examined robustness to only one possible form of misspecification.
-Because our simulations used the beta density as the true selection mechanism, the conditions were naturally favorable to estimates based on the correctly specified beta model and relatively less favorable to the mis-specified step-function selection models.
-A critical next step is to evaluate the ``reverse'' scenario: assessing the performance of the beta-density selection model when the true selection process is characterized by discrete, threshold-based jumps.
+Because our simulations used the beta function as the true selection mechanism, the conditions were naturally favorable to estimates based on the correctly specified beta model and relatively less favorable to the mis-specified step-function selection models.
+A critical next step is to evaluate the ``reverse'' scenario: assessing the performance of the beta function selection model when the true selection process is characterized by discrete, threshold-based jumps.
 Such an investigation would clarify whether the beta curve is flexible enough to approximate sharp discontinuities without introducing substantial bias.
 
 Furthermore, our focus on the marginal distribution of effect sizes is most readily compatible with selection processes that operate primarily at the level of individual outcomes, or what is termed ``selective outcome reporting.'' Although our ``working independence'' approach using PML and RVE or bootstrapping handles the resulting data dependencies effectively, it does not explicitly model study-level selection (i.e., publication bias), in which an entire cluster of effects might be suppressed based on the significance of a ``headline'' finding or pattern of several findings rather than on the individual \(p\)-values of each outcome.
 
-Contemporaneously with our work, several other novel models have been proposed for selective reporting with dependent effect sizes.
-Van Aert, Riley, and Jackson (2026) introduced novel selection models for study-level publication bias in meta-analyses involving multivariate or multilevel outcomes. The central assumption of their approach is that the probability of publication depends on whether all or none of the specific findings within a study are statistically significant.
-As part of an ensemble of Bayesian models, Bartoš, Maier, and Wagenmakers (2026) proposed a step-function selection model for meta-analysis data that have a multilevel structure;
+Contemporaneously with our work, several other novel models have been proposed for selective reporting with dependent effect sizes.\textsuperscript{21} introduced novel selection models for study-level publication bias in meta-analyses involving multivariate or multilevel outcomes. The central assumption of their approach is that the probability of publication depends on whether all or none of the specific findings within a study are statistically significant.
+As part of an ensemble of Bayesian models,\textsuperscript{22} proposed a step-function selection model for meta-analysis data that have a multilevel structure;
 their approach assumes that selective outcome reporting occurs at the level of individual effect sizes and that selection decisions are mutually independent conditional on the true average effect for each study.
-In contrast to our penalized marginal likelihood approach, Bartoš et al. (2026) estimate the model using the full posterior distribution of the parameters, and so fitting the model is computationally intensive.
+In contrast to our penalized marginal likelihood approach,\textsuperscript{22} estimate the model using the full posterior distribution of the parameters, and so fitting the model is computationally intensive.
 It would be useful to conduct head-to-head comparisons between their conditional step-function model and our marginal modeling approach in order to better understand the benefits and drawbacks of using the full posterior versus only the marginal likelihood.
 Considering this variety of recently developed models, there is also an outstanding need to develop tools for model fit assessment and model comparison.
-The recently proposed \(Z\)-curve plot (Bartoš \& Schimmack, 2025) might prove to be useful for assessing specification of the selection process in these models.
+The recently proposed \(Z\)-curve plot\textsuperscript{48} might prove to be useful for assessing specification of the selection process in these models.
 
 Finally, a notable feature of selection models is that they can be extended to incorporate predictors (moderators) that explain heterogeneity in the average effect.
 In the present study, we focused exclusively on the estimation of the marginal average effect size and did not include predictors in our simulation design.
-Although we have developed the beta-density selection model to allow for meta-regression coefficients, we have not yet tested its performance in settings where effect sizes are moderated by covariates.
+Although we have developed the beta function selection model to allow for meta-regression coefficients, we have not yet tested its performance in settings where effect sizes are moderated by covariates.
 Examining the accuracy and power of marginal selection models to detect moderator effects remains an important avenue for future research.
-It is also possible in principle to allow the degree of heterogeneity to vary depending on predictors, as in location-scale meta-regression models (Viechtbauer \& López‐López, 2022), or even to allow the parameters of the selection process to vary depending on features of the study, such as whether it was pre-registered (cf. Van Aert, 2025; Coburn \& Vevea, 2015).
+It is also possible in principle to allow the degree of heterogeneity to vary depending on predictors, as in location-scale meta-regression models\textsuperscript{49}, or even to allow the parameters of the selection process to vary depending on features of the study, such as whether it was pre-registered\textsuperscript{cf. 50,51}.
 
 \subsection{Conclusions}\label{conclusions}
 
-The beta-density selection model, estimated using a PML approach based on a composite marginal likelihood, offers a flexible alternative to step-function models or regression adjustment methods for selective reporting in meta-analyses with dependent data.
+The beta function selection model, estimated using a PML approach based on a composite marginal likelihood, offers a flexible alternative to step-function models or regression adjustment methods for selective reporting in meta-analyses with dependent data.
 By leveraging a marginal modeling strategy, it provides a bridge between the restrictive assumptions of the step-function selection model and the computational complexity of multivariate selection models.
-Although our results highlight a bias--variance trade-off-----where the beta model excels in high-selection contexts but may be less precise than simpler models when selection is absent-----the correctly specified beta-density model remained the most robust choice for maintaining 95\% interval coverage of average effect sizes when paired with the two-stage percentile bootstrap.
+Although our results highlight a bias--variance trade-off-----where the beta model excels in high-selection contexts but may be less precise than simpler models when selection is absent-----the correctly specified beta function model remained the most robust choice for maintaining 95\% interval coverage of average effect sizes when paired with the two-stage percentile bootstrap.
 
-Given its performance in reducing bias, the beta-density selection model is a promising tool both for sensitivity analysis and for estimation, particularly in larger meta-analytic databases.
+Given its performance in reducing bias, the beta function selection model is a promising tool both for sensitivity analysis and for estimation, particularly in larger meta-analytic databases.
 However, because the true selection process is unknown in practice and potentially varies across research fields and contexts, any choice of model requires assumptions about the reporting process.
-We understand the beta-density selection model not as representing the ``true'' mechanism, but rather as a flexible functional form that can approximate a wide range of smoothly varying selection patterns.
-Pending further research into its performance under threshold-based selection, study-level publication selection, and meta-regression contexts, we recommend adding the beta-density selection model to the expanding toolkit of complementary models for examining selective reporting.
+We understand the beta function selection model not as representing the ``true'' mechanism, but rather as a flexible functional form that can approximate a wide range of smoothly varying selection patterns.
+Pending further research into its performance under threshold-based selection, study-level publication selection, and meta-regression contexts, we recommend adding the beta function selection model to the expanding toolkit of complementary models for examining selective reporting.
+
+\section*{Author Contributions}\label{author-contributions}
+\addcontentsline{toc}{section}{Author Contributions}
+
+\section*{Funding}\label{funding}
+\addcontentsline{toc}{section}{Funding}
+
+This work was supported, in part, by the Institute of Educational Sciences, U.S. Department of Education through grant R305D220026 to the American Institutes of Research.
+The opinions expressed are those of the authors and do not represent the views of the Institute of the U.S. Department of Education.
+
+\section*{Acknowledgements}\label{acknowledgements}
+\addcontentsline{toc}{section}{Acknowledgements}
+
+\section*{Data and Replication Materials}\label{data-and-replication-materials}
+\addcontentsline{toc}{section}{Data and Replication Materials}
+
+R code and data for replicating the empirical example and the Monte Carlo simulation study are available on the Open Science Framework at \url{https://osf.io/xehgq/overview?view_only=f5d031326aeb40daa7b16b3b9cee5a46}.
+
+\section*{Conflict of Interest Statement}\label{conflict-of-interest-statement}
+\addcontentsline{toc}{section}{Conflict of Interest Statement}
+
+The authors declare no conflicts of interest.
 
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
@@ -752,153 +810,214 @@ Pending further research into its performance under threshold-based selection, s
 \begingroup
 
 \protect\phantomsection\label{refs}
-\begin{CSLReferences}{1}{0}
-\bibitem[\citeproctext]{ref-Bartos2026robust}
-Bartoš, F., Maier, M., \& Wagenmakers, E.-J. (2026). Robust {Bayesian} multilevel meta-analysis: Adjusting for publication bias in the presence of dependent effect sizes. \emph{Behavior Research Methods}, \emph{58}(6), 165. \url{https://doi.org/10.3758/s13428-026-03023-y}
-
-\bibitem[\citeproctext]{ref-Bartos2025zcurve}
-Bartoš, F., \& Schimmack, U. (2025, September 8). Z-{Curve Plot}: A visual diagnostic for publication bias in meta-analysis. \url{https://doi.org/10.48550/arXiv.2509.07171}
-
-\bibitem[\citeproctext]{ref-boos2000montecarlo}
-Boos, D. D., \& Zhang, J. (2000). Monte carlo evaluation of resampling-based hypothesis tests. \emph{Journal of the American Statistical Association}, \emph{95}(450), 486--492. \url{https://doi.org/10.1080/01621459.2000.10474226}
-
+\begin{CSLReferences}{0}{1}
 \bibitem[\citeproctext]{ref-carter2019correcting}
-Carter, E. C., Schönbrodt, F. D., Gervais, W. M., \& Hilgard, J. (2019). Correcting for bias in psychology: A comparison of meta-analytic methods. \emph{Advances in Methods and Practices in Psychological Science}, \emph{2}(2), 115--144.
-
-\bibitem[\citeproctext]{ref-CHTC}
-Center for High Throughput Computing. (2006). \emph{Center for high throughput computing}. Center for High Throughput Computing. \url{https://doi.org/10.21231/GNT1-HW21}
-
-\bibitem[\citeproctext]{ref-chan2004empirical}
-Chan, A.-W., Hróbjartsson, A., Haahr, M. T., Gøtzsche, P. C., \& Altman, D. G. (2004). Empirical evidence for selective reporting of outcomes in randomized trials: Comparison of protocols to published articles. \emph{Jama}, \emph{291}(20), 2457--2465.
-
-\bibitem[\citeproctext]{ref-chen2024adapting}
-Chen, M., \& Pustejovsky, J. E. (2025). Adapting methods for correcting selective reporting bias in meta-analysis of dependent effect sizes. \emph{Psychological Methods}. \url{https://doi.org/10.1037/met0000773}
-
-\bibitem[\citeproctext]{ref-Chen2015alternative}
-Chen, Y., Hong, C., \& Riley, R. D. (2015). An alternative pseudolikelihood method for multivariate random-effects meta-analysis: {An} alternative pseudolikelihood method for multivariate random-effects meta-analysis. \emph{Statistics in Medicine}, \emph{34}(3), 361--380. \url{https://doi.org/10.1002/sim.6350}
-
-\bibitem[\citeproctext]{ref-Chung2013nondegenerate}
-Chung, Y., Rabe-Hesketh, S., Dorie, V., Gelman, A., \& Liu, J. (2013). A nondegenerate penalized likelihood estimator for variance parameters in multilevel models. \emph{Psychometrika}, \emph{78}(4, 4), 685--709. \url{https://doi.org/10.1007/s11336-013-9328-2}
-
-\bibitem[\citeproctext]{ref-citkowicz2017parsimonious}
-Citkowicz, M., \& Vevea, J. L. (2017). {A parsimonious weight function for modeling publication bias}. \emph{Psychological Methods}, \emph{22}(1), 28--41. \url{https://doi.org/10.1037/met0000119}
-
-\bibitem[\citeproctext]{ref-coburn2015publication}
-Coburn, K. M., \& Vevea, J. L. (2015). Publication bias as a function of study characteristics. \emph{Psychological Methods}, \emph{20}(3), 310--330. \url{https://doi.org/10.1037/met0000046}
-
-\bibitem[\citeproctext]{ref-cox2004note}
-Cox, D. R., \& Reid, N. (2004). A note on pseudolikelihood constructed from marginal densities. \emph{Biometrika}, \emph{91}(3), 729--737. \url{https://doi.org/10.1093/biomet/91.3.729}
-
-\bibitem[\citeproctext]{ref-davison1997bootstrap}
-Davison, A. C., \& Hinkley, D. V. (1997). \emph{Bootstrap methods and their applications}. Cambridge: Cambridge University Press.
-
-\bibitem[\citeproctext]{ref-efron1987better}
-Efron, B. (1987). Better bootstrap confidence intervals. \emph{Journal of the American Statistical Association}, \emph{82}(397), 171--185. \url{https://doi.org/10.1080/01621459.1987.10478410}
-
-\bibitem[\citeproctext]{ref-field2007bootstrapping}
-Field, C. A., \& Welsh, A. H. (2007). Bootstrapping clustered data. \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}, \emph{69}(3), 369--390. \url{https://doi.org/10.1111/j.1467-9868.2007.00593.x}
-
-\bibitem[\citeproctext]{ref-robumeta}
-Fisher, Z., Tipton, E., \& Zhang, H. (2024). \emph{Robumeta: Robust variance meta-regression}. Retrieved from \url{https://CRAN.R-project.org/package=robumeta}
-
-\bibitem[\citeproctext]{ref-franco2016underreporting}
-Franco, A., Malhotra, N., \& Simonovits, G. (2016). Underreporting in psychology experiments: Evidence from a study registry. \emph{Social Psychological and Personality Science}, \emph{7}(1), 8--12. \url{https://doi.org/10.1177/1948550615598377}
-
-\bibitem[\citeproctext]{ref-hedges1992modeling}
-Hedges, L. V. (1992). Modeling publication selection effects in meta-analysis. \emph{Statistical Science}, \emph{7}(2), 246--255.
-
-\bibitem[\citeproctext]{ref-hedges2017plausibility}
-Hedges, L. V. (2017). Plausibility and influence in selection models: {A} comment on {Citkowicz} and {Vevea} (2017). \emph{Psychological Methods}, \emph{22}(1), 42--46. \url{https://doi.org/10.1037/met0000108}
-
-\bibitem[\citeproctext]{ref-john2012measuring}
-John, L. K., Loewenstein, G., \& Prelec, D. (2012). Measuring the prevalence of questionable research practices with incentives for truth telling. \emph{Psychological Science}, \emph{23}(5), 524--532.
-
-\bibitem[\citeproctext]{ref-simhelpers}
-Joshi, M., \& Pustejovsky, J. E. (2024). \emph{Simhelpers: Helper functions for simulation studies}. Retrieved from \url{https://meghapsimatrix.github.io/simhelpers/}
-
-\bibitem[\citeproctext]{ref-kraft2020interpreting}
-Kraft, M. A. (2020). Interpreting effect sizes of education interventions. \emph{Educational Researcher}, \emph{49}(4), 241--253.
-
-\bibitem[\citeproctext]{ref-lancee2017outcome}
-Lancee, M., Lemmens, C., Kahn, R., Vinkers, C., \& Luykx, J. (2017). Outcome reporting bias in randomized-controlled trials investigating antipsychotic drugs. \emph{Translational Psychiatry}, \emph{7}(9), e1232--e1232.
-
-\bibitem[\citeproctext]{ref-leedouw2008resampling}
-Leeden, R. V. D., Meijer, E., \& Busing, F. M. T. A. (2008). Resampling multilevel models. In J. D. Leeuw \& E. Meijer (Eds.), \emph{Handbook of {Multilevel} {Analysis}} (pp. 401--433). New York, NY: Springer New York. \url{https://doi.org/10.1007/978-0-387-73186-5_11}
-
-\bibitem[\citeproctext]{ref-Liang1986glm}
-Liang, K.-Y., \& Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. \emph{Biometrika}, \emph{73}(1), 13--22.
-
-\bibitem[\citeproctext]{ref-lindsay1988composite}
-Lindsay, B. G. (1988). Composite likelihood methods. In N. U. Prabhu (Ed.), \emph{Contemporary {Mathematics}} (Vol. 80, pp. 221--239). Providence, Rhode Island: American Mathematical Society. \url{https://doi.org/10.1090/conm/080/999014}
-
-\bibitem[\citeproctext]{ref-marksanglin2020historical}
-Marks‐Anglin, A., \& Chen, Y. (2020). A historical review of publication bias. \emph{Research Synthesis Methods}, \emph{11}(6), 725--742. \url{https://doi.org/10.1002/jrsm.1452}
-
-\bibitem[\citeproctext]{ref-mathur2021estimating}
-Mathur, M. B., \& VanderWeele, T. J. (2021). Estimating publication bias in meta‐analyses of peer‐reviewed studies: {A} meta‐meta‐analysis across disciplines and journal tiers. \emph{Research Synthesis Methods}, \emph{12}(2), 176--191. \url{https://doi.org/10.1002/jrsm.1464}
-
-\bibitem[\citeproctext]{ref-optimx}
-Nash, J. C., \& Varadhan, R. (2011). Unifying optimization algorithms to aid software system users: {optimx} for {R}. \emph{Journal of Statistical Software}, \emph{43}(9), 1--14. \url{https://doi.org/10.18637/jss.v043.i09}
+\CSLLeftMargin{1. }%
+\CSLRightInline{Carter EC, Schönbrodt FD, Gervais WM, Hilgard J. Correcting for bias in psychology: A comparison of meta-analytic methods. \emph{Advances in Methods and Practices in Psychological Science}. 2019;2(2):115-144.}
 
 \bibitem[\citeproctext]{ref-oBoyle2017chrysalis}
-O'Boyle Jr, E. H., Banks, G. C., \& Gonzalez-Mulé, E. (2017). The chrysalis effect: How ugly initial results metamorphosize into beautiful articles. \emph{Journal of Management}, \emph{43}(2), 376--399.
+\CSLLeftMargin{2. }%
+\CSLRightInline{O'Boyle Jr EH, Banks GC, Gonzalez-Mulé E. The chrysalis effect: How ugly initial results metamorphosize into beautiful articles. \emph{Journal of Management}. 2017;43(2):376-399.}
+
+\bibitem[\citeproctext]{ref-franco2016underreporting}
+\CSLLeftMargin{3. }%
+\CSLRightInline{Franco A, Malhotra N, Simonovits G. Underreporting in psychology experiments: Evidence from a study registry. \emph{Social Psychological and Personality Science}. 2016;7(1):8-12. doi:\href{https://doi.org/10.1177/1948550615598377}{10.1177/1948550615598377}}
+
+\bibitem[\citeproctext]{ref-john2012measuring}
+\CSLLeftMargin{4. }%
+\CSLRightInline{John LK, Loewenstein G, Prelec D. Measuring the prevalence of questionable research practices with incentives for truth telling. \emph{Psychological science}. 2012;23(5):524-532.}
+
+\bibitem[\citeproctext]{ref-lancee2017outcome}
+\CSLLeftMargin{5. }%
+\CSLRightInline{Lancee M, Lemmens C, Kahn R, Vinkers C, Luykx J. Outcome reporting bias in randomized-controlled trials investigating antipsychotic drugs. \emph{Translational psychiatry}. 2017;7(9):e1232-e1232.}
 
 \bibitem[\citeproctext]{ref-pigott2013outcome}
-Pigott, T. D., Valentine, J. C., Polanin, J. R., Williams, R. T., \& Canada, D. D. (2013). Outcome-reporting bias in education research. \emph{Educational Researcher}, \emph{42}(8), 424--432.
+\CSLLeftMargin{6. }%
+\CSLRightInline{Pigott TD, Valentine JC, Polanin JR, Williams RT, Canada DD. Outcome-reporting bias in education research. \emph{Educational Researcher}. 2013;42(8):424-432.}
 
-\bibitem[\citeproctext]{ref-clubSandwich}
-Pustejovsky, J. E. (2024). \emph{clubSandwich: Cluster-robust (sandwich) variance estimators with small-sample corrections}. Retrieved from \url{https://CRAN.R-project.org/package=clubSandwich}
+\bibitem[\citeproctext]{ref-Bartos2024footprint}
+\CSLLeftMargin{7. }%
+\CSLRightInline{Bartoš F, Maier M, Wagenmakers EJ, et al. Footprint of publication selection bias on meta-analyses in medicine, environmental sciences, psychology, and economics. \emph{Research Synthesis Methods}. 2024;15(3):500-511. doi:\href{https://doi.org/10.1002/jrsm.1703}{10.1002/jrsm.1703}}
 
-\bibitem[\citeproctext]{ref-pustejovsky2025step}
-Pustejovsky, J. E., Citkowicz, M., \& Joshi, M. (2025). Estimation and inference for step-function selection models in meta-analysis with dependent effects. \emph{Journal Name}.
+\bibitem[\citeproctext]{ref-mathur2021estimating}
+\CSLLeftMargin{8. }%
+\CSLRightInline{Mathur MB, VanderWeele TJ. Estimating publication bias in meta‐analyses of peer‐reviewed studies: {A} meta‐meta‐analysis across disciplines and journal tiers. \emph{Research Synthesis Methods}. 2021;12(2):176-191. doi:\href{https://doi.org/10.1002/jrsm.1464}{10.1002/jrsm.1464}}
 
-\bibitem[\citeproctext]{ref-metaselection}
-Pustejovsky, J. E., Joshi, M., \& Citkowicz, M. (2025). \emph{Metaselection: Meta-analytic selection models with cluster-robust and cluster-bootstrap standard errors for dependent effect size estimates}. Retrieved from \url{https://github.com/jepusto/metaselection}
-
-\bibitem[\citeproctext]{ref-rcoreteam}
-R Core Team. (2023). \emph{R: A language and environment for statistical computing}. Vienna, Austria: R Foundation for Statistical Computing. Retrieved from \url{https://www.R-project.org/}
+\bibitem[\citeproctext]{ref-vanaert2019publication}
+\CSLLeftMargin{9. }%
+\CSLRightInline{Aert RCM van, Wicherts JM, Assen MALM van. Publication bias examined in meta-analyses from psychology and medicine: {A} meta-meta-analysis. Macleod MR, ed. \emph{PLOS ONE}. 2019;14(4):e0215052. doi:\href{https://doi.org/10.1371/journal.pone.0215052}{10.1371/journal.pone.0215052}}
 
 \bibitem[\citeproctext]{ref-Rothstein2005publication}
-Rothstein, H. R., Sutton, A. J., \& Borenstein, M. (2005). Publication bias in meta-analysis. In H. R. Rothstein, A. J. Sutton, \& M. Borenstein (Eds.), \emph{Publication {Bias} in {Meta-Analysis}: {Prevention}, {Assessment}, and {Adjustments}} (pp. 1--7). {West Sussex, England}: {John Wiley \& Sons}. \url{https://doi.org/10.1002/0470870168}
+\CSLLeftMargin{10. }%
+\CSLRightInline{Rothstein HR, Sutton AJ, Borenstein M. Publication bias in meta-analysis. In: Rothstein HR, Sutton AJ, Borenstein M, eds. \emph{Publication {Bias} in {Meta-Analysis}: {Prevention}, {Assessment}, and {Adjustments}}. {John Wiley \& Sons}; 2005:1-7. doi:\href{https://doi.org/10.1002/0470870168}{10.1002/0470870168}}
 
-\bibitem[\citeproctext]{ref-rubin1981bayesian}
-Rubin, D. B. (1981). The {Bayesian} bootstrap. \emph{The Annals of Statistics}, \emph{9}(1). \url{https://doi.org/10.1214/aos/1176345338}
+\bibitem[\citeproctext]{ref-marksanglin2020historical}
+\CSLLeftMargin{11. }%
+\CSLRightInline{Marks‐Anglin A, Chen Y. A historical review of publication bias. \emph{Res Syn Meth}. 2020;11(6):725-742. doi:\href{https://doi.org/10.1002/jrsm.1452}{10.1002/jrsm.1452}}
 
-\bibitem[\citeproctext]{ref-stanley2014meta}
-Stanley, T. D., \& Doucouliagos, H. (2014). Meta-regression approximations to reduce publication selection bias. \emph{Research Synthesis Methods}, \emph{5}(1), 60--78.
-
-\bibitem[\citeproctext]{ref-Steffens2021SIT}
-Steffens, N. K., Munt, K. A., Knippenberg, D. van, Platow, M. J., \& Haslam, S. A. (2021). Advancing the social identity theory of leadership: A meta-analytic review of leader group prototypicality. \emph{Organizational Psychology Review}, \emph{11}(1), 35--72. \url{https://doi.org/10.1177/2041386620962569}
-
-\bibitem[\citeproctext]{ref-Terrin2003heterogeneity}
-Terrin, N., Schmid, C. H., Lau, J., \& Olkin, I. (2003). Adjusting for publication bias in the presence of heterogeneity. \emph{Statistics in Medicine}, \emph{22}(13), 2113--2126. \url{https://doi.org/10.1002/sim.1461}
-
-\bibitem[\citeproctext]{ref-tipton2019current}
-Tipton, E., Pustejovsky, J. E., \& Ahmadi, H. (2019). Current practices in meta-regression in psychology, education, and medicine. \emph{Research Synthesis Methods}, \emph{10}(2), 180--194.
-
-\bibitem[\citeproctext]{ref-vanaert2025metaanalyzing}
-Van Aert, R. C. M. (2025). Meta-analyzing nonpreregistered and preregistered studies. \emph{Psychological Methods}. \url{https://doi.org/10.1037/met0000719}
-
-\bibitem[\citeproctext]{ref-VanAert2026correcting}
-Van Aert, R. C. M., Riley, R., \& Jackson, D. (2026, April 6). Correcting for publication bias in multivariate and multilevel meta-analysis: {A} multivariate step function selection model approach. \url{https://doi.org/10.31234/osf.io/rk4mn_v1}
-
-\bibitem[\citeproctext]{ref-varin2008composite}
-Varin, C. (2008). On composite marginal likelihoods. \emph{AStA Advances in Statistical Analysis}, \emph{92}(1), 1--28. \url{https://doi.org/10.1007/s10182-008-0060-7}
+\bibitem[\citeproctext]{ref-hedges1992modeling}
+\CSLLeftMargin{12. }%
+\CSLRightInline{Hedges LV. Modeling publication selection effects in meta-analysis. \emph{Statistical Science}. 1992;7(2):246-255.}
 
 \bibitem[\citeproctext]{ref-vevea1995general}
-Vevea, J. L., \& Hedges, L. V. (1995). A general linear model for estimating effect size in the presence of publication bias. \emph{Psychometrika}, \emph{60}(3), 419--435. \url{https://doi.org/10.1007/BF02294384}
+\CSLLeftMargin{13. }%
+\CSLRightInline{Vevea JL, Hedges LV. A general linear model for estimating effect size in the presence of publication bias. \emph{Psychometrika}. 1995;60(3):419-435. doi:\href{https://doi.org/10.1007/BF02294384}{10.1007/BF02294384}}
 
-\bibitem[\citeproctext]{ref-Viechtbauer2010conducting}
-Viechtbauer, W. (2010). {Conducting meta-analyses in R with the metafor package}. \emph{Journal of Statistical Software}, \emph{36}(3), 1--48.
+\bibitem[\citeproctext]{ref-Terrin2003heterogeneity}
+\CSLLeftMargin{14. }%
+\CSLRightInline{Terrin N, Schmid CH, Lau J, Olkin I. Adjusting for publication bias in the presence of heterogeneity. \emph{Statistics in Medicine}. 2003;22(13):2113-2126. doi:\href{https://doi.org/10.1002/sim.1461}{10.1002/sim.1461}}
 
-\bibitem[\citeproctext]{ref-viechtbauer2022locationscale}
-Viechtbauer, W., \& López‐López, J. A. (2022). Location‐scale models for meta‐analysis. \emph{Research Synthesis Methods}, jrsm.1562. \url{https://doi.org/10.1002/jrsm.1562}
+\bibitem[\citeproctext]{ref-Wu2026what}
+\CSLLeftMargin{15. }%
+\CSLRightInline{Wu W, Duan J, Reed WR, Tipton E. What can we learn from 1,000 meta-analyses across 10 different disciplines? \emph{Research Synthesis Methods}. 2026;17(1):123-156. doi:\href{https://doi.org/10.1017/rsm.2025.10035}{10.1017/rsm.2025.10035}}
 
-\bibitem[\citeproctext]{ref-tidyverse}
-Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., \ldots{} Yutani, H. (2019). Welcome to the {tidyverse}. \emph{Journal of Open Source Software}, \emph{4}(43), 1686. \url{https://doi.org/10.21105/joss.01686}
+\bibitem[\citeproctext]{ref-pustejovsky2025step}
+\CSLLeftMargin{16. }%
+\CSLRightInline{Pustejovsky JE, Citkowicz M, Joshi M. Estimation and inference for step-function selection models in meta-analysis with dependent effects. \emph{Research Synthesis Methods}. Published online September 21, 2026. doi:\href{https://doi.org/10.1017/rsm.2026.10117}{10.1017/rsm.2026.10117}}
+
+\bibitem[\citeproctext]{ref-Liang1986glm}
+\CSLLeftMargin{17. }%
+\CSLRightInline{Liang KY, Zeger SL. Longitudinal data analysis using generalized linear models. \emph{Biometrika}. 1986;73(1):13-22.}
+
+\bibitem[\citeproctext]{ref-citkowicz2017parsimonious}
+\CSLLeftMargin{18. }%
+\CSLRightInline{Citkowicz M, Vevea JL. {A parsimonious weight function for modeling publication bias}. \emph{Psychological Methods}. 2017;22(1):28-41. doi:\href{https://doi.org/10.1037/met0000119}{10.1037/met0000119}}
+
+\bibitem[\citeproctext]{ref-stanley2014meta}
+\CSLLeftMargin{19. }%
+\CSLRightInline{Stanley TD, Doucouliagos H. Meta-regression approximations to reduce publication selection bias. \emph{Research Synthesis Methods}. 2014;5(1):60-78.}
+
+\bibitem[\citeproctext]{ref-chen2024adapting}
+\CSLLeftMargin{20. }%
+\CSLRightInline{Chen M, Pustejovsky JE. Adapting methods for correcting selective reporting bias in meta-analysis of dependent effect sizes. \emph{Psychological Methods}. Published online June 9, 2025. doi:\href{https://doi.org/10.1037/met0000773}{10.1037/met0000773}}
+
+\bibitem[\citeproctext]{ref-VanAert2026correcting}
+\CSLLeftMargin{21. }%
+\CSLRightInline{Van Aert RCM, Riley R, Jackson D. Correcting for publication bias in multivariate and multilevel meta-analysis: {A} multivariate step function selection model approach. doi:\href{https://doi.org/10.31234/osf.io/rk4mn_v1}{10.31234/osf.io/rk4mn\_v1}}
+
+\bibitem[\citeproctext]{ref-Bartos2026robust}
+\CSLLeftMargin{22. }%
+\CSLRightInline{Bartoš F, Maier M, Wagenmakers EJ. Robust {Bayesian} multilevel meta-analysis: Adjusting for publication bias in the presence of dependent effect sizes. \emph{Behav Res}. 2026;58(6):165. doi:\href{https://doi.org/10.3758/s13428-026-03023-y}{10.3758/s13428-026-03023-y}}
+
+\bibitem[\citeproctext]{ref-Chen2015alternative}
+\CSLLeftMargin{23. }%
+\CSLRightInline{Chen Y, Hong C, Riley RD. An alternative pseudolikelihood method for multivariate random-effects meta-analysis: {An} alternative pseudolikelihood method for multivariate random-effects meta-analysis. \emph{Statistics in Medicine}. 2015;34(3):361-380. doi:\href{https://doi.org/10.1002/sim.6350}{10.1002/sim.6350}}
+
+\bibitem[\citeproctext]{ref-hedges2017plausibility}
+\CSLLeftMargin{24. }%
+\CSLRightInline{Hedges LV. Plausibility and influence in selection models: {A} comment on {Citkowicz} and {Vevea} (2017). \emph{Psychological Methods}. 2017;22(1):42-46. doi:\href{https://doi.org/10.1037/met0000108}{10.1037/met0000108}}
+
+\bibitem[\citeproctext]{ref-cox2004note}
+\CSLLeftMargin{25. }%
+\CSLRightInline{Cox DR, Reid N. A note on pseudolikelihood constructed from marginal densities. \emph{Biometrika}. 2004;91(3):729-737. doi:\href{https://doi.org/10.1093/biomet/91.3.729}{10.1093/biomet/91.3.729}}
+
+\bibitem[\citeproctext]{ref-lindsay1988composite}
+\CSLLeftMargin{26. }%
+\CSLRightInline{Lindsay BG. Composite likelihood methods. In: Prabhu NU, ed. \emph{Contemporary {Mathematics}}. Vol 80. American Mathematical Society; 1988:221-239. doi:\href{https://doi.org/10.1090/conm/080/999014}{10.1090/conm/080/999014}}
+
+\bibitem[\citeproctext]{ref-varin2008composite}
+\CSLLeftMargin{27. }%
+\CSLRightInline{Varin C. On composite marginal likelihoods. \emph{AStA}. 2008;92(1):1-28. doi:\href{https://doi.org/10.1007/s10182-008-0060-7}{10.1007/s10182-008-0060-7}}
+
+\bibitem[\citeproctext]{ref-field2007bootstrapping}
+\CSLLeftMargin{28. }%
+\CSLRightInline{Field CA, Welsh AH. Bootstrapping clustered data. \emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}. 2007;69(3):369-390. doi:\href{https://doi.org/10.1111/j.1467-9868.2007.00593.x}{10.1111/j.1467-9868.2007.00593.x}}
+
+\bibitem[\citeproctext]{ref-leedouw2008resampling}
+\CSLLeftMargin{29. }%
+\CSLRightInline{Leeden RVD, Meijer E, Busing FMTA. Resampling multilevel models. In: Leeuw JD, Meijer E, eds. \emph{Handbook of {Multilevel} {Analysis}}. Springer New York; 2008:401-433. doi:\href{https://doi.org/10.1007/978-0-387-73186-5_11}{10.1007/978-0-387-73186-5\_11}}
 
 \bibitem[\citeproctext]{ref-xu2020applications}
-Xu, L., Gotwalt, C., Hong, Y., King, C. B., \& Meeker, W. Q. (2020). Applications of the fractional-random-weight bootstrap. \emph{The American Statistician}, \emph{74}(4), 345--358. \url{https://doi.org/10.1080/00031305.2020.1731599}
+\CSLLeftMargin{30. }%
+\CSLRightInline{Xu L, Gotwalt C, Hong Y, King CB, Meeker WQ. Applications of the fractional-random-weight bootstrap. \emph{The American Statistician}. 2020;74(4):345-358. doi:\href{https://doi.org/10.1080/00031305.2020.1731599}{10.1080/00031305.2020.1731599}}
+
+\bibitem[\citeproctext]{ref-rubin1981bayesian}
+\CSLLeftMargin{31. }%
+\CSLRightInline{Rubin DB. The {Bayesian} bootstrap. \emph{The Annals of Statistics}. 1981;9(1). doi:\href{https://doi.org/10.1214/aos/1176345338}{10.1214/aos/1176345338}}
+
+\bibitem[\citeproctext]{ref-davison1997bootstrap}
+\CSLLeftMargin{32. }%
+\CSLRightInline{Davison AC, Hinkley DV. \emph{Bootstrap Methods and Their Applications}. Cambridge University Press; 1997.}
+
+\bibitem[\citeproctext]{ref-efron1987better}
+\CSLLeftMargin{33. }%
+\CSLRightInline{Efron B. Better bootstrap confidence intervals. \emph{Journal of the American Statistical Association}. 1987;82(397):171-185. doi:\href{https://doi.org/10.1080/01621459.1987.10478410}{10.1080/01621459.1987.10478410}}
+
+\bibitem[\citeproctext]{ref-Steffens2021SIT}
+\CSLLeftMargin{34. }%
+\CSLRightInline{Steffens NK, Munt KA, Knippenberg D van, Platow MJ, Haslam SA. Advancing the social identity theory of leadership: A meta-analytic review of leader group prototypicality. \emph{Organizational Psychology Review}. 2021;11(1):35-72. doi:\href{https://doi.org/10.1177/2041386620962569}{10.1177/2041386620962569}}
+
+\bibitem[\citeproctext]{ref-rcoreteam}
+\CSLLeftMargin{35. }%
+\CSLRightInline{R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing; 2023. \url{https://www.R-project.org/}}
+
+\bibitem[\citeproctext]{ref-Viechtbauer2010conducting}
+\CSLLeftMargin{36. }%
+\CSLRightInline{Viechtbauer W. {Conducting meta-analyses in R with the metafor package}. \emph{Journal of Statistical Software}. 2010;36(3):1-48.}
+
+\bibitem[\citeproctext]{ref-metaselection}
+\CSLLeftMargin{37. }%
+\CSLRightInline{Pustejovsky JE, Joshi M, Citkowicz M. \emph{Metaselection: Meta-Analytic Selection Models with Cluster-Robust and Cluster-Bootstrap Standard Errors for Dependent Effect Size Estimates}.; 2025. \url{https://github.com/jepusto/metaselection}}
+
+\bibitem[\citeproctext]{ref-Varin2005note}
+\CSLLeftMargin{38. }%
+\CSLRightInline{Varin C, Vidoni P. A note on composite likelihood inference and model selection. \emph{Biometrika}. 2005;92(3):519-528. doi:\href{https://doi.org/10.1093/biomet/92.3.519}{10.1093/biomet/92.3.519}}
+
+\bibitem[\citeproctext]{ref-CHTC}
+\CSLLeftMargin{39. }%
+\CSLRightInline{Center for High Throughput Computing. Center for high throughput computing. Published online 2006. doi:\href{https://doi.org/10.21231/GNT1-HW21}{10.21231/GNT1-HW21}}
+
+\bibitem[\citeproctext]{ref-clubSandwich}
+\CSLLeftMargin{40. }%
+\CSLRightInline{Pustejovsky JE. \emph{clubSandwich: Cluster-Robust (Sandwich) Variance Estimators with Small-Sample Corrections}.; 2024. \url{https://CRAN.R-project.org/package=clubSandwich}}
+
+\bibitem[\citeproctext]{ref-simhelpers}
+\CSLLeftMargin{41. }%
+\CSLRightInline{Joshi M, Pustejovsky JE. \emph{Simhelpers: Helper Functions for Simulation Studies}.; 2024. \url{https://meghapsimatrix.github.io/simhelpers/}}
+
+\bibitem[\citeproctext]{ref-optimx}
+\CSLLeftMargin{42. }%
+\CSLRightInline{Nash JC, Varadhan R. Unifying optimization algorithms to aid software system users: {optimx} for {R}. \emph{Journal of Statistical Software}. 2011;43(9):1-14. doi:\href{https://doi.org/10.18637/jss.v043.i09}{10.18637/jss.v043.i09}}
+
+\bibitem[\citeproctext]{ref-tidyverse}
+\CSLLeftMargin{43. }%
+\CSLRightInline{Wickham H, Averick M, Bryan J, et al. Welcome to the {tidyverse}. \emph{Journal of Open Source Software}. 2019;4(43):1686. doi:\href{https://doi.org/10.21105/joss.01686}{10.21105/joss.01686}}
+
+\bibitem[\citeproctext]{ref-robumeta}
+\CSLLeftMargin{44. }%
+\CSLRightInline{Fisher Z, Tipton E, Zhang H. \emph{Robumeta: Robust Variance Meta-Regression}.; 2024. \url{https://CRAN.R-project.org/package=robumeta}}
+
+\bibitem[\citeproctext]{ref-kraft2020interpreting}
+\CSLLeftMargin{45. }%
+\CSLRightInline{Kraft MA. Interpreting effect sizes of education interventions. \emph{Educational researcher}. 2020;49(4):241-253.}
+
+\bibitem[\citeproctext]{ref-tipton2019current}
+\CSLLeftMargin{46. }%
+\CSLRightInline{Tipton E, Pustejovsky JE, Ahmadi H. Current practices in meta-regression in psychology, education, and medicine. \emph{Research synthesis methods}. 2019;10(2):180-194.}
+
+\bibitem[\citeproctext]{ref-boos2000montecarlo}
+\CSLLeftMargin{47. }%
+\CSLRightInline{Boos DD, Zhang J. Monte carlo evaluation of resampling-based hypothesis tests. \emph{Journal of the American Statistical Association}. 2000;95(450):486-492. doi:\href{https://doi.org/10.1080/01621459.2000.10474226}{10.1080/01621459.2000.10474226}}
+
+\bibitem[\citeproctext]{ref-Bartos2025zcurve}
+\CSLLeftMargin{48. }%
+\CSLRightInline{Bartoš F, Schimmack U. Z-{Curve Plot}: A visual diagnostic for publication bias in meta-analysis. doi:\href{https://doi.org/10.48550/arXiv.2509.07171}{10.48550/arXiv.2509.07171}}
+
+\bibitem[\citeproctext]{ref-viechtbauer2022locationscale}
+\CSLLeftMargin{49. }%
+\CSLRightInline{Viechtbauer W, López‐López JA. Location‐scale models for meta‐analysis. \emph{Research Synthesis Methods}. Published online April 2022:jrsm.1562. doi:\href{https://doi.org/10.1002/jrsm.1562}{10.1002/jrsm.1562}}
+
+\bibitem[\citeproctext]{ref-vanaert2025metaanalyzing}
+\CSLLeftMargin{50. }%
+\CSLRightInline{Van Aert RCM. Meta-analyzing nonpreregistered and preregistered studies. \emph{Psychological Methods}. Published online February 17, 2025. doi:\href{https://doi.org/10.1037/met0000719}{10.1037/met0000719}}
+
+\bibitem[\citeproctext]{ref-coburn2015publication}
+\CSLLeftMargin{51. }%
+\CSLRightInline{Coburn KM, Vevea JL. Publication bias as a function of study characteristics. \emph{Psychological Methods}. 2015;20(3):310-330. doi:\href{https://doi.org/10.1037/met0000046}{10.1037/met0000046}}
+
+\bibitem[\citeproctext]{ref-Chung2013nondegenerate}
+\CSLLeftMargin{52. }%
+\CSLRightInline{Chung Y, Rabe-Hesketh S, Dorie V, Gelman A, Liu J. A nondegenerate penalized likelihood estimator for variance parameters in multilevel models. \emph{Psychometrika}. 2013;78(4, 4):685-709. doi:\href{https://doi.org/10.1007/s11336-013-9328-2}{10.1007/s11336-013-9328-2}}
 
 \end{CSLReferences}
 
@@ -911,14 +1030,14 @@ Xu, L., Gotwalt, C., Hong, Y., King, C. B., \& Meeker, W. Q. (2020). Application
 
 This appendix provides further details about the prior penalty terms used for penalized maximum likelihood estimation.
 We use weak prior penalties selected to regularize outlying estimates without substantially shifting the estimator in most datasets.
-Following prior work on the step-function model (Pustejovsky, Citkowicz, et al., 2025), we use \(\mathcal{L}_4\)-norm prior penalties for the mean parameters \(\boldsymbol\beta\), given by
+Following prior work on the step-function model\textsuperscript{16}, we use \(\mathcal{L}_4\)-norm prior penalties for the mean parameters \(\boldsymbol\beta\), given by
 \begin{equation}
 \label{eq:beta-prior}
 p_{\boldsymbol\beta}(\boldsymbol\beta) = -\frac{1}{16} \sum_{p=1}^x \beta_p^4.
 \end{equation}
 This prior penalty is depicted in Figure \ref{fig:prior-penalties}a. The penalty is nearly flat when \(|\beta_p| < 1\), but becomes sharper and more informative when \(|\beta_p| > 2\).
 
-Following work on priors for variance parameters in multi-level models (Chung, Rabe-Hesketh, Dorie, Gelman, \& Liu, 2013), we use a penalty term for the log-heterogeneity parameter that is equivalent to putting a \(\Gamma(1, \frac{1}{5})\) prior on \(\tau\). The penalty for the log-heterogeneity parameter \(\gamma\) is given by
+Following work on priors for variance parameters in multi-level models\textsuperscript{52}, we use a penalty term for the log-heterogeneity parameter that is equivalent to putting a \(\Gamma(1, \frac{1}{5})\) prior on \(\tau\). The penalty for the log-heterogeneity parameter \(\gamma\) is given by
 \begin{equation}
 \label{eq:gamma-prior}
 p_{\gamma}(\gamma) = \frac{1}{2} \gamma - 5 \exp\left(\frac{\gamma}{2}\right),
@@ -926,26 +1045,26 @@ p_{\gamma}(\gamma) = \frac{1}{2} \gamma - 5 \exp\left(\frac{\gamma}{2}\right),
 as depicted in Figure \ref{fig:prior-penalties}b.
 The penalty term reaches a maximum at \(\gamma = \log(0.2)\) and remains weak for smaller degrees of heterogeneity.
 
-We use different penalties for the two log-scale selection parameters \(\zeta_1\) and \(\zeta_2\) in order to prioritize beta density functions that correspond to more plausible forms of selective reporting, under which non-significant findings are less likely to be reported than statistically significant ones. In particular, we use penalty terms based on \(\mathcal{L}_4\)-norm and \(\mathcal{L}_2\)-norm distributions, given by
+We use different penalties for the two log-scale selection parameters \(\zeta_1\) and \(\zeta_2\) in order to prioritize beta functions that correspond to more plausible forms of selective reporting, under which non-significant findings are less likely to be reported than statistically significant ones. In particular, we use penalty terms based on \(\mathcal{L}_4\)-norm and \(\mathcal{L}_2\)-norm distributions, given by
 \begin{equation}
 \label{eq:zeta-priors}
 p_{\zeta_1}(\zeta_1) = -\frac{1}{54} \left(\zeta_1 - \log\left(\frac{1}{2}\right)\right)^4 \qquad \text{and} \qquad p_{\zeta_2}(\zeta_2) = -2 \left(\zeta_2\right)^2,
 \end{equation}
 As depicted in Figure \ref{fig:prior-penalties}c,
-the penalty on \(\zeta_1\) is centered at \(\lambda_1 = \frac{1}{2}\) and remains very weak over the range of \(\lambda_1 = \frac{1}{20}\) (strong selective reporting) to \(\lambda_1 = 1\) (no selective reporting). This produces beta density curves consistent with the range of selective reporting observed in an empirical review of meta-analyses in psychology and clinical medicine (Mathur \& VanderWeele, 2021).
+the penalty on \(\zeta_1\) is centered at \(\lambda_1 = \frac{1}{2}\) and remains very weak over the range of \(\lambda_1 = \frac{1}{20}\) (strong selective reporting) to \(\lambda_1 = 1\) (no selective reporting). This produces beta function curves consistent with the range of selective reporting observed in an empirical review of meta-analyses in psychology and clinical medicine\textsuperscript{8}.
 The prior on \(\zeta_1\) more heavily penalizes extremely strong selection levels \((\lambda_1 < \frac{1}{50})\) and selective reporting that strongly \emph{favors} non-significant findings \((\lambda_1 > 8)\).
-As depicted in Figure \ref{fig:prior-penalties}d, the penalty on \(\zeta_2\) is centered on \(\lambda_2 = 1\) and is much more constrained, which tends to prioritize beta density functions that do not change drastically for findings that are in the opposite of the theoretically expected direction.
+As depicted in Figure \ref{fig:prior-penalties}d, the penalty on \(\zeta_2\) is centered on \(\lambda_2 = 1\) and is much more constrained, which tends to prioritize beta functions that do not change drastically for findings that are in the opposite of the theoretically expected direction.
 
 \begin{figure}[tb]
-\subfloat[Prior penalty for mean parameter $\boldsymbol\beta$. Dashed line corresponds to a standard normal penalty.\label{fig:prior-penalties-1}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-1} }\subfloat[Prior penalty for heterogeneity parameter $\gamma$\label{fig:prior-penalties-2}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-2} }\newline\subfloat[Prior penalty for selection parameter $\boldsymbol\zeta_1$\label{fig:prior-penalties-3}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-3} }\subfloat[Prior penalty for selection parameter $\boldsymbol\zeta_2$\label{fig:prior-penalties-4}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-4} }\newline\caption{Prior penalty functions for beta density model parameters}\label{fig:prior-penalties}
+\subfloat[Prior penalty for mean parameter $\boldsymbol\beta$. Dashed line corresponds to a standard normal penalty.\label{fig:prior-penalties-1}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-1} }\subfloat[Prior penalty for heterogeneity parameter $\gamma$\label{fig:prior-penalties-2}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-2} }\newline\subfloat[Prior penalty for selection parameter $\boldsymbol\zeta_1$\label{fig:prior-penalties-3}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-3} }\subfloat[Prior penalty for selection parameter $\boldsymbol\zeta_2$\label{fig:prior-penalties-4}]{\includegraphics[width=0.49\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/prior-penalties-4} }\newline\caption{Prior penalties for beta function model parameters}\label{fig:prior-penalties}
 \end{figure}
 
 \section{Technical details of cluster-robust variance estimation}\label{CRVE-details}
 
-This appendix provides further details about the penalized maximum likelihood (PML) estimation approach and cluster-robust variance estimation (CRVE) technique for the beta-density selection model. For estimation purposes, we parametrize the model using natural log transformations of the variance parameter and selection parameters, setting \(\gamma = \log(\tau^2)\), \(\zeta_1 = \log(\lambda_1)\), \(\zeta_2 = \log(\lambda_2)\), and \(\boldsymbol\zeta = (\zeta_1, \zeta_2)'\). We will denote the full parameter vector as \(\boldsymbol\theta = \left(\boldsymbol\beta', \gamma, \boldsymbol\zeta\right)'\).
+This appendix provides further details about the penalized maximum likelihood (PML) estimation approach and cluster-robust variance estimation (CRVE) technique for the beta function selection model. For estimation purposes, we parametrize the model using natural log transformations of the variance parameter and selection parameters, setting \(\gamma = \log(\tau^2)\), \(\zeta_1 = \log(\lambda_1)\), \(\zeta_2 = \log(\lambda_2)\), and \(\boldsymbol\zeta = (\zeta_1, \zeta_2)'\). We will denote the full parameter vector as \(\boldsymbol\theta = \left(\boldsymbol\beta', \gamma, \boldsymbol\zeta\right)'\).
 Let \(w_{ij} = w\left(y_{ij}, \sigma_{ij}; \zeta_1, \zeta_2 \right)\), \(\mu_{ij} = \mathbf{x}_{ij} \boldsymbol\beta\), \(\eta_{ij} = \exp(\gamma) + \sigma_{ij}^2\), and \(A_{ij} = A\left(\mathbf{x}_{ij}, \sigma_{ij}; \boldsymbol\beta, \gamma, \boldsymbol\zeta \right)\) as defined in Equation \eqref{eq:generic-selection-A}.
 
-Equation \eqref{eq:generic-selection} in the main text gives the marginal density of an observed effect size estimate under the beta-density model. Following from Equation \eqref{eq:generic-selection}, the log-likelihood contribution of effect \(i\) in study \(j\) is then
+Equation \eqref{eq:generic-selection} in the main text gives the marginal density of an observed effect size estimate under the beta function model. Following from Equation \eqref{eq:generic-selection}, the log-likelihood contribution of effect \(i\) in study \(j\) is then
 \begin{align}
 l_{ij}\left(\boldsymbol\theta \right) &= \log f\left(Y = y_{ij} | \sigma_{ij}, \mathbf{x}_{ij}\right) \nonumber \\
 &= \log w_{ij} - \log A_{ij} - \frac{1}{2} \frac{\left(y_{ij} - \mathbf{x}_{ij} \boldsymbol\beta\right)^2}{\eta_{ij}} - \frac{1}{2}\log\left(\eta_{ij}\right) - \frac{1}{2}\log(2 \pi), \label{eq:log-lik-ij}
@@ -985,7 +1104,7 @@ We construct confidence intervals for model parameters using \(\mathbf{V}^{CR}\)
 \]
 where \(V^{CR}_{gg}\) is the \(g^{th}\) diagonal entry of \(\mathbf{V}^{CR}\).
 
-It remains to give the exact form of the score contributions and Hessian matrix. To define these, observe that the beta-density selection function can be written compactly by defining
+It remains to give the exact form of the score contributions and Hessian matrix. To define these, observe that the beta selection function can be written compactly by defining
 \begin{equation}
 \tilde{p}_{ij} = \begin{cases}
 \alpha_1 & \text{if} \quad \Phi^{-1}(1 - \alpha_1) \leq s y_{ij} / \sigma_{ij} \\
@@ -993,14 +1112,14 @@ It remains to give the exact form of the score contributions and Hessian matrix.
 \alpha_2 & \text{if} \quad s y_{ij} / \sigma_{ij} < \Phi^{-1}(1 - \alpha_2),
 \end{cases}
 \end{equation}
-so that the selection weights of the truncated beta density model are
+so that the selection weights of the truncated beta function model are
 \begin{equation}
 w_{ij} = w\left(y_{ij}, \sigma_{ij}; \zeta_1, \zeta_2 \right) = \tilde{p}_{ij}^{\lambda_1 - 1} \left(1 - \tilde{p}_{ij}\right)^{\lambda_2 - 1}.
 \end{equation}
 Also let \(c_{hij} = \eta_{ij}^{-1/2}\left(\sigma_{ij} \Phi^{-1}(1 - \alpha_h) - s \mu_{ij}\right)\) for \(h = 1,2\); \(B_{0ij} = 1 - \Phi(c_{1ij})\); and \(B_{2ij} = \Phi(c_{2ij})\).
 
-The score and Hessian contributions of the truncated beta density model involve integrals that need to be calculated numerically.
-To ease notation for these integrals, we will denote the integral of a function \(f(Y)\) with respect to the distribution of \(Y\) under the truncated beta density as
+The score and Hessian contributions of the truncated beta function model involve integrals that need to be calculated numerically.
+To ease notation for these integrals, we will denote the integral of a function \(f(Y)\) with respect to the distribution of \(Y\) under the truncated beta function as
 \begin{align}
 E_Y\left[f(Y)| \sigma_{ij}, \lambda_1, \lambda_2\right] &= s \int_{s \sigma_{ij} \Phi^{-1}(1 - \alpha_2)}^{s \sigma_{ij} \Phi^{-1}(1 - \alpha_1)} f(Y) \left[\Phi(-s Y / \sigma_{ij})\right]^{\lambda_1 - 1} \left[\Phi(s Y / \sigma_{ij})\right]^{\lambda_2 - 1} \nonumber \\
 & \qquad \qquad \qquad \qquad \times \frac{1}{\sqrt{\eta_{ij}}}\phi\left(\frac{Y - \mu_{ij}}{\sqrt{\eta_{ij}}}\right) dY.
@@ -1109,14 +1228,94 @@ The second derivatives of \(A_{ij}\) are
 & \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad + \log(\alpha_2) \log(1 - \alpha_2) \alpha_2^{\lambda_1} (1 - \alpha_2)^{\lambda_2} B_{2ij}
 \end{align}
 
+\section{Sensitivity analysis for beta-function thresholds}\label{threshold-sensitivity}
+
+This appendix presents a sensitivity analysis for the choice of threshold parameters \((\alpha_1, \alpha_2)\) in the beta function.
+We re-fitted the beta function selection model to the data from the meta-analysis of leader group prototypicality\textsuperscript{34}, varying the lower threshold from \(\alpha_1 = .025\) to \(\alpha_1 = 10^{-6}\) while setting \(\alpha_2 = 1 - \alpha_1\).
+For simplicity, we focus on the summary meta-analysis without any predictors.
+We tracked changes in parameter estimates, the selection weight distribution, composite log likelihood, and other derived quantities.
+
+Figure \ref{fig:parameter-sensitivity} plots the changes in parameter estimates and other quantities for varying threshold values.
+In the top left panel, it can be seen that the estimated average effect size \(\hat\mu\) is quite sensitive to the choice of truncation point.
+For \(\alpha_1 \leq 10^{-5}\), the estimated average effect is larger than the unadjusted estimate from a basic random effects model, which seems implausible.
+The estimate of heterogeneity (top right panel) is moderately sensitive to the choice of truncation point, decreasing to 0.30 when \(\alpha_1 = 10^{-6}\).
+Rather curiously, models with lower truncation points have higher composite log likelihood (bottom left panel).
+The model with the lowest threshold has composite log likelihood that is 5.49 points higher than the model with \(\alpha_1 = .025\).
+
+\begin{figure}[tb]
+\includegraphics[width=1\linewidth]{beta-function-selection-models-with-dependent-effects_files/figure-latex/parameter-sensitivity-1} \caption{Sensitivity analysis for the beta density model across varying truncation points}\label{fig:parameter-sensitivity}
+\end{figure}
+
+The estimated beta function model can be used to infer the total number of effect sizes that would need to be \emph{generated} in order to obtain a sample of \(k = 251\) observed effect sizes.
+The calculation involves the quantity \(A_i = \text{Pr}(O = 1 | \sigma_i^*) = \text{E}\left[\left.\Pr\left(O = 1| p_i^*\right) \right| \sigma_i^*\right]\), which is the probability of observing an effect size estimate in a study with standard error \(\sigma_i^*\).
+The inverse of \(A_i\) is the expected number of effect size estimates that would need to be generated (including both those that are subsequently reported and those that remain unreported) in order to obtain one observed estimate\textsuperscript{24}.
+The selective reporting process is only identified up to a proportionality constant, so the \emph{absolute} probability of reporting cannot be estimated without making some further assumption.
+We assume that any effect size estimate with \(p\)-value equal to the smallest observed \(p\)-value will be reported with certainty, so that the proportionality constant becomes \(w_{min} = (p_{min})^{\lambda_1 - 1} (1 - p_{min})^{\lambda_2 - 1}\).
+Under this assumption, estimates of \(A_i\) can be computed given the parameter estimates \(\hat\mu\), \(\hat\tau\), \(\hat\lambda_1\), \(\hat\lambda_2\) and the reference \(p\)-value \(p_{min}\).
+
+The bottom right panel of Figure \ref{fig:parameter-sensitivity} displays the results.
+The estimate of \(k_{gen}\) is modestly affected by the truncation point.
+Counter to intuition, models with \(\alpha_1 \leq 10^{-4}\) produce estimates of \(k_{gen} < 251\), the number of effect size estimates in the observed dataset.
+Models with more psychologically relevant truncation points of \(\alpha_1 = .01\) or \(.025\) lead to estimates of \(k_{gen} > 300\), implying a moderate degree of selective reporting in study results.
+
+\begin{table}
+\centering
+\caption{\label{tab:selection-probs}Probabilities of selection relative to $\text{Pr}(O = 1 \vert p_i = .001)$ for models with varying thresholds $\alpha_1$}
+\centering
+\begin{tabular}[t]{rrrrrr}
+\toprule
+$p_i$ & $\alpha_1 = 10^{-6} $ & $\alpha_1 = 10^{-5} $ & $\alpha_1 = 10^{-4} $ & $\alpha_1 = 10^{-3} $ & $\alpha_1 = 0.025 $\\
+\midrule
+1.0e-06 & 0.529 & 0.662 & 0.844 & 1.000 & 1.000\\
+1.0e-05 & 0.654 & 0.662 & 0.844 & 1.000 & 1.000\\
+1.0e-04 & 0.809 & 0.814 & 0.844 & 1.000 & 1.000\\
+1.0e-03 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000\\
+1.0e-02 & 1.232 & 1.224 & 1.180 & 1.069 & 1.000\\
+\addlinespace
+2.5e-02 & 1.333 & 1.320 & 1.253 & 1.091 & 1.000\\
+1.0e-01 & 1.468 & 1.442 & 1.332 & 1.087 & 0.934\\
+2.5e-01 & 1.487 & 1.442 & 1.298 & 1.007 & 0.817\\
+5.0e-01 & 1.354 & 1.280 & 1.109 & 0.814 & 0.613\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In a critique of the original development of the beta function selection model, Hedges\textsuperscript{24} noted that models with extreme truncation points can produce implausible selection probabilities.
+We examine this possibility by computing the probability of observing effects for several different \(p\)-values, relative to the probability of observing an effect with \(p = .001\).
+Table \ref{tab:selection-probs} reports these relative selection probabilities for several models with different thresholds ranging from \(\alpha_1 = 10^{-6}\) to \(\alpha_1 = .025\).
+Notably, in models with lower thresholds, the implied selection probabilities are \emph{smaller} for effects that are most statistically significant than for effects with \(p = .001\), and effect size estimates of zero (with \(p_i = .50\)) are more likely to be reported than effects with \(p = .001\).
+We find it difficult to imagine mechanisms that could lead to such patterns of selective reporting.
+In contrast, the model using the psychologically relevant truncation point of \(\alpha_1 = .025\) leads to a more plausible pattern of selection.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:weight-sensitivity}Sensitivity of approximate weights \textbackslash omega\_i under the beta density model across varying truncation points}]{beta-function-selection-models-with-dependent-effects_files/beta-function-selection-models-with-dependent-effects_files/figure-latex/weight-sensitivity-1.pdf}}
+\caption{\label{fig:weight-sensitivity}Sensitivity of approximate weights \(\omega_i\) under the beta density model across varying truncation points}
+\end{figure}
+
+Another problem with using extreme thresholds is that doing so can put extreme emphasis on a few individual observations that have low probability of selection.
+The influence of individual observations can be approximated by the inverse selection probabilities\textsuperscript{24}, such that the fraction of the total weight allocated to observation \(i\) is
+\[
+\omega_i = \frac{1 / \hat{w}(p_i)}{\sum_{j=1}^k 1 / \hat{w}(p_j)}.
+\]
+Figure \ref{fig:weight-sensitivity} plots the fraction of the total weight (i.e., the \(\omega_i\) values for each effect size) assigned to each effect size as a function of the truncation points.
+The highest-influence observation has a negative effect size estimate with a one-sided p-value of \(p_i = 0.99\).
+In the model with \(\alpha_1 = .025\), it receives 4.20\% of the total weight; this increases to a maximum of \texttt{r} round(top\_wt\$wt{[}8{]} * 100, 1)`\% of the total weight when \(\alpha_1 = .0025\).
+For models with more extreme truncation points, its influence \emph{decreases} to approximately 1\%.
+The next three most influential observations all have negative effect size estimates with \(p_i > .96\); their weights follows a similar pattern to that of the most influential observation.
+All remaining observations have weight less than 1.5\% across all models.
+
+In summary, this sensitivity analysis demonstrates that the choice of thresholds for the beta function is consequential, affecting the model parameter estimates and the plausibility of the estimated selection processes.
+Setting thresholds corresponding to psychologically salient one-sided p-values of \(\alpha_1 = .025\) and \(\alpha_2 = .975\) (as in the model presented in the main text) leads to selection parameter estimates that are more plausible and interpretable than models with more extreme thresholds.
+
 \section{\texorpdfstring{Additional simulation results for methods of estimating average effect size \((\mu)\)}{Additional simulation results for methods of estimating average effect size (\textbackslash mu)}}\label{mu-simulation-results}
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/rmse-CHE-Beta-main-1} \caption{Ratio of root mean-squared error of the average effect for CHE-ISCW to root mean-squared error of beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:rmse-CHE-Beta-main}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/rmse-CHE-Beta-main-1} \caption{Ratio of root mean-squared error of the average effect for CHE-ISCW to root mean-squared error of beta function by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:rmse-CHE-Beta-main}
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/rmse-PET-Beta-main-1} \caption{Ratio of root mean-squared error of the average effect for PET/PEESE to root mean-squared error of beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:rmse-PET-Beta-main}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/rmse-PET-Beta-main-1} \caption{Ratio of root mean-squared error of the average effect for PET/PEESE to root mean-squared error of beta function by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:rmse-PET-Beta-main}
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
@@ -1143,13 +1342,13 @@ The second derivatives of \(A_{ij}\) are
 
 \section{Additional simulation results for methods of estimating heterogeneity}\label{gamma-simulation-results}
 
-We briefly examine the estimation of the marginal heterogeneity of the effect size distribution. Figure \ref{fig:heterogeneity-bias} shows the relative bias of marginal variance \(\tau_B^2 + \omega^2\) for the three selection models: beta-density, one-step, and two-step.
-In most conditions, all three models are biased in the negative direction, with relative bias consistently below zero when between-study heterogeneity is \(\tau_B \geq 0.15\). The beta-density selection model generally has relative bias closest to zero, particularly when selective reporting is present (moderate to extreme).
-Among the step-function selection models, the two-step model generally outperforms the one-step model. Except the one-step model generally outperforms both the beta-density and two-step models when average effect size is small \((\mu < 0.2)\) and selective reporting is not present, though the difference is minimal.
+We briefly examine the estimation of the marginal heterogeneity of the effect size distribution. Figure \ref{fig:heterogeneity-bias} shows the relative bias of marginal variance \(\tau_B^2 + \omega^2\) for the three selection models: beta function, one-step, and two-step.
+In most conditions, all three models are biased in the negative direction, with relative bias consistently below zero when between-study heterogeneity is \(\tau_B \geq 0.15\). The beta function selection model generally has relative bias closest to zero, particularly when selective reporting is present (moderate to extreme).
+Among the step-function selection models, the two-step model generally outperforms the one-step model. Except the one-step model generally outperforms both the beta function and two-step models when average effect size is small \((\mu < 0.2)\) and selective reporting is not present, though the difference is minimal.
 Relative bias is very similar across the three models when average effect size is large \((\mu = 0.8)\) and between-study heterogeneity is small \((\tau_B \leq 0.15)\).
 
 Figure \ref{fig:heterogeneity-rmse} depicts the relative RMSE of the marginal heterogeneity for the three selection models, with Figures \ref{fig:heterogeneity-rmse-one-beta} to \ref{fig:heterogeneity-rmse-two-one} plotting the ratio of RMSEs for each pair of models to compare their relative accuracy.
-The beta-density selection model is the most accurate (i.e., has the lowest RMSE) when selective reporting is present, average effect size is small \((\mu < 0.2)\), and between-study heterogeneity is moderate to large \((\tau_B \geq 0.30)\).
+The beta function selection model is the most accurate (i.e., has the lowest RMSE) when selective reporting is present, average effect size is small \((\mu < 0.2)\), and between-study heterogeneity is moderate to large \((\tau_B \geq 0.30)\).
 A bias-variance trade-off takes places when \(\mu = 0.4\), with the one-step model outperforming the others when bias is not present and the two-step model outperforming the others when bias is present. The one-step model also outperforms the others when average effect size is large \((\mu = 0.8)\) and between-study heterogeneity is moderate to large \((\tau_B \geq 0.30)\).
 RMSE is very similar across the three models when average effect size is large \((\mu = 0.8)\) and between-study heterogeneity is small \((\tau_B \leq 0.15)\).
 
@@ -1162,11 +1361,11 @@ RMSE is very similar across the three models when average effect size is large \
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/heterogeneity-rmse-one-beta-1} \caption{Ratio of root mean-squared error of heterogeneity for one-step to root mean-squared error for beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:heterogeneity-rmse-one-beta}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/heterogeneity-rmse-one-beta-1} \caption{Ratio of root mean-squared error of heterogeneity for one-step to root mean-squared error for beta function by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:heterogeneity-rmse-one-beta}
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/heterogeneity-rmse-two-beta-1} \caption{Ratio of root mean-squared error of heterogeneity for two-step to root mean-squared error for beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:heterogeneity-rmse-two-beta}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/heterogeneity-rmse-two-beta-1} \caption{Ratio of root mean-squared error of heterogeneity for two-step to root mean-squared error for beta function by selection probability, number of studies, average SMD, and between-study heterogeneity}\label{fig:heterogeneity-rmse-two-beta}
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
@@ -1177,24 +1376,24 @@ RMSE is very similar across the three models when average effect size is large \
 
 \section{\texorpdfstring{Additional simulation results for methods of estimating selection parameters (\(\lambda_1\) \& \(\lambda_2\))}{Additional simulation results for methods of estimating selection parameters (\textbackslash lambda\_1 \& \textbackslash lambda\_2)}}\label{zeta-simulation-results}
 
-The beta-density selection model estimates two selection parameters: \(\lambda_1\) and \(\lambda_2\). Figures \ref{fig:lambda1-bias} and \ref{fig:lambda1-rmse} present the relative bias and RMSE results for \(\lambda_1\) and Figures \ref{fig:lambda2-bias} and \ref{fig:lambda2-rmse} present the relative bias and RMSE results for \(\lambda_2\). We do not plot the selection parameters for the step-function selection models because they are based on a different selection function and are, thus, not comparable to the beta-density selection parameters.\footnote{Step-function selection models estimate one parameter per step; thus, the one-step model estimates one selection parameter and the two-step model estimates two selection parameters.}
+The beta function selection model estimates two selection parameters: \(\lambda_1\) and \(\lambda_2\). Figures \ref{fig:lambda1-bias} and \ref{fig:lambda1-rmse} present the relative bias and RMSE results for \(\lambda_1\) and Figures \ref{fig:lambda2-bias} and \ref{fig:lambda2-rmse} present the relative bias and RMSE results for \(\lambda_2\). We do not plot the selection parameters for the step-function selection models because they are based on a different selection function and are, thus, not comparable to the beta function selection parameters.\footnote{Step-function selection models estimate one parameter per step; thus, the one-step model estimates one selection parameter and the two-step model estimates two selection parameters.}
 
 The figures show that \(\lambda_1\) is substantially biased when selective reporting is extreme, but relative bias decreases as the number of studies (\(J\)) increases. Relative bias also decreases as the severity of selective reporting decreases, reducing down to zero when selective reporting is not present. The same pattern is evident for relative RMSE. For \(\lambda_2\), on the other hand, relative bias and RMSE is much closer to zero across all conditions. Relative bias and RMSE both decrease as the number of studies (\(J\)) increases. However, only relative bias decreases as the severity of selective reporting decreases; relative RMSE generally remains the same as the severity of selective reporting decreases when heterogeneity is moderate to large (\(\tau \geq 0.30\)) and increases somewhat when heterogeneity is low (\(\tau \leq 0.15\)).
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda1-bias-1} \caption{Relative bias of the beta-density lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda1-bias}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda1-bias-1} \caption{Relative bias of the beta function lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda1-bias}
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda1-rmse-1} \caption{Relative root mean-squared error of the beta-density lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda1-rmse}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda1-rmse-1} \caption{Relative root mean-squared error of the beta function lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda1-rmse}
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda2-bias-1} \caption{Relative bias of the beta-density lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda2-bias}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda2-bias-1} \caption{Relative bias of the beta function lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda2-bias}
 \end{sidewaysfigure}
 
 \begin{sidewaysfigure}
-\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda2-rmse-1} \caption{Relative root mean-squared error of the beta-density lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda2-rmse}
+\includegraphics{beta-function-selection-models-with-dependent-effects_files/figure-latex/lambda2-rmse-1} \caption{Relative root mean-squared error of the beta function lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity}\label{fig:lambda2-rmse}
 \end{sidewaysfigure}
 
 
