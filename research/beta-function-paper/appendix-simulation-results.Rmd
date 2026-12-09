@@ -17,7 +17,7 @@ source("process-simulation-results.R")
 #| fig.width: 9
 #| fig.height: 6.5
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Ratio of root mean-squared error of the average effect for CHE-ISCW to root mean-squared error of beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity"
+#| fig.cap: "Ratio of root mean-squared error of the average effect for CHE-ISCW to root mean-squared error of beta function by selection probability, number of studies, average SMD, and between-study heterogeneity"
 
 RMSE_comparison_plot(mu_wide_res_main, measure = "rmse", "Beta", "CHE-ISCW")
 ```
@@ -27,7 +27,7 @@ RMSE_comparison_plot(mu_wide_res_main, measure = "rmse", "Beta", "CHE-ISCW")
 #| fig.width: 9
 #| fig.height: 6.5
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Ratio of root mean-squared error of the average effect for PET/PEESE to root mean-squared error of beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity"
+#| fig.cap: "Ratio of root mean-squared error of the average effect for PET/PEESE to root mean-squared error of beta function by selection probability, number of studies, average SMD, and between-study heterogeneity"
 
 RMSE_comparison_plot(mu_wide_res_main, measure = "rmse", "Beta", "PET/PEESE")
 ```
@@ -206,13 +206,13 @@ mu_graph_res_ci_miss %>%
 
 # Additional simulation results for methods of estimating heterogeneity {#gamma-simulation-results}
 
-We briefly examine the estimation of the marginal heterogeneity of the effect size distribution. Figure \@ref(fig:heterogeneity-bias) shows the relative bias of marginal variance $\tau_B^2 + \omega^2$ for the three selection models: beta-density, one-step, and two-step.
-In most conditions, all three models are biased in the negative direction, with relative bias consistently below zero when between-study heterogeneity is $\tau_B \geq 0.15$. The beta-density selection model generally has relative bias closest to zero, particularly when selective reporting is present (moderate to extreme).
-Among the step-function selection models, the two-step model generally outperforms the one-step model. Except the one-step model generally outperforms both the beta-density and two-step models when average effect size is small $(\mu < 0.2)$ and selective reporting is not present, though the difference is minimal.
+We briefly examine the estimation of the marginal heterogeneity of the effect size distribution. Figure \@ref(fig:heterogeneity-bias) shows the relative bias of marginal variance $\tau_B^2 + \omega^2$ for the three selection models: beta function, one-step, and two-step.
+In most conditions, all three models are biased in the negative direction, with relative bias consistently below zero when between-study heterogeneity is $\tau_B \geq 0.15$. The beta function selection model generally has relative bias closest to zero, particularly when selective reporting is present (moderate to extreme).
+Among the step-function selection models, the two-step model generally outperforms the one-step model. Except the one-step model generally outperforms both the beta function and two-step models when average effect size is small $(\mu < 0.2)$ and selective reporting is not present, though the difference is minimal.
 Relative bias is very similar across the three models when average effect size is large $(\mu = 0.8)$ and between-study heterogeneity is small $(\tau_B \leq 0.15)$.
 
 Figure \@ref(fig:heterogeneity-rmse) depicts the relative RMSE of the marginal heterogeneity for the three selection models, with Figures \@ref(fig:heterogeneity-rmse-one-beta) to \@ref(fig:heterogeneity-rmse-two-one) plotting the ratio of RMSEs for each pair of models to compare their relative accuracy.
-The beta-density selection model is the most accurate (i.e., has the lowest RMSE) when selective reporting is present, average effect size is small $(\mu < 0.2)$, and between-study heterogeneity is moderate to large $(\tau_B \geq 0.30)$.
+The beta function selection model is the most accurate (i.e., has the lowest RMSE) when selective reporting is present, average effect size is small $(\mu < 0.2)$, and between-study heterogeneity is moderate to large $(\tau_B \geq 0.30)$.
 A bias-variance trade-off takes places when $\mu = 0.4$, with the one-step model outperforming the others when bias is not present and the two-step model outperforming the others when bias is present. The one-step model also outperforms the others when average effect size is large $(\mu = 0.8)$ and between-study heterogeneity is moderate to large $(\tau_B \geq 0.30)$.
 RMSE is very similar across the three models when average effect size is large $(\mu = 0.8)$ and between-study heterogeneity is small $(\tau_B \leq 0.15)$.
 
@@ -290,7 +290,7 @@ ggplot(tau2_graph_res) +
 #| fig.height: 6.5
 #| fig.pos: !h
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Ratio of root mean-squared error of heterogeneity for one-step to root mean-squared error for beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity"
+#| fig.cap: "Ratio of root mean-squared error of heterogeneity for one-step to root mean-squared error for beta function by selection probability, number of studies, average SMD, and between-study heterogeneity"
 
 RMSE_comparison_plot(tau2_wide_res, measure = "rrmse", "Beta","One-step")
 ```
@@ -301,7 +301,7 @@ RMSE_comparison_plot(tau2_wide_res, measure = "rrmse", "Beta","One-step")
 #| fig.height: 6.5
 #| fig.pos: !h
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Ratio of root mean-squared error of heterogeneity for two-step to root mean-squared error for beta-density by selection probability, number of studies, average SMD, and between-study heterogeneity"
+#| fig.cap: "Ratio of root mean-squared error of heterogeneity for two-step to root mean-squared error for beta function by selection probability, number of studies, average SMD, and between-study heterogeneity"
 
 RMSE_comparison_plot(tau2_wide_res, measure = "rrmse", "Beta","Two-step")
 ```
@@ -321,7 +321,7 @@ RMSE_comparison_plot(tau2_wide_res, measure = "rrmse", "One-step","Two-step")
 
 # Additional simulation results for methods of estimating selection parameters ($\lambda_1$ & $\lambda_2$) {#zeta-simulation-results}
 
-The beta-density selection model estimates two selection parameters: $\lambda_1$ and $\lambda_2$. Figures \@ref(fig:lambda1-bias) and \@ref(fig:lambda1-rmse) present the relative bias and RMSE results for $\lambda_1$ and Figures \@ref(fig:lambda2-bias) and \@ref(fig:lambda2-rmse) present the relative bias and RMSE results for $\lambda_2$. We do not plot the selection parameters for the step-function selection models because they are based on a different selection function and are, thus, not comparable to the beta-density selection parameters.^[Step-function selection models estimate one parameter per step; thus, the one-step model estimates one selection parameter and the two-step model estimates two selection parameters.]
+The beta function selection model estimates two selection parameters: $\lambda_1$ and $\lambda_2$. Figures \@ref(fig:lambda1-bias) and \@ref(fig:lambda1-rmse) present the relative bias and RMSE results for $\lambda_1$ and Figures \@ref(fig:lambda2-bias) and \@ref(fig:lambda2-rmse) present the relative bias and RMSE results for $\lambda_2$. We do not plot the selection parameters for the step-function selection models because they are based on a different selection function and are, thus, not comparable to the beta function selection parameters.^[Step-function selection models estimate one parameter per step; thus, the one-step model estimates one selection parameter and the two-step model estimates two selection parameters.]
 
 The figures show that $\lambda_1$ is substantially biased when selective reporting is extreme, but relative bias decreases as the number of studies ($J$) increases. Relative bias also decreases as the severity of selective reporting decreases, reducing down to zero when selective reporting is not present. The same pattern is evident for relative RMSE. For $\lambda_2$, on the other hand, relative bias and RMSE is much closer to zero across all conditions. Relative bias and RMSE both decrease as the number of studies ($J$) increases. However, only relative bias decreases as the severity of selective reporting decreases; relative RMSE generally remains the same as the severity of selective reporting decreases when heterogeneity is moderate to large ($\tau \geq 0.30$) and increases somewhat when heterogeneity is low ($\tau \leq 0.15$).
 
@@ -331,7 +331,7 @@ The figures show that $\lambda_1$ is substantially biased when selective reporti
 #| fig.height: 6.5
 #| fig.pos: !h
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Relative bias of the beta-density lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
+#| fig.cap: "Relative bias of the beta function lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
 
 lambda1_graph_res %>%
   filter(method %in% c("Beta")) %>%
@@ -368,7 +368,7 @@ ggplot() +
 #| fig.height: 6.5
 #| fig.pos: !h
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Relative root mean-squared error of the beta-density lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
+#| fig.cap: "Relative root mean-squared error of the beta function lambda1 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
 
 lambda1_graph_res %>%
   filter(method %in% c("Beta")) %>%
@@ -405,7 +405,7 @@ ggplot() +
 #| fig.height: 6.5
 #| fig.pos: !h
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Relative bias of the beta-density lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
+#| fig.cap: "Relative bias of the beta function lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
 
 lambda2_graph_res %>%
   filter(method %in% c("Beta")) %>%
@@ -442,7 +442,7 @@ ggplot() +
 #| fig.height: 6.5
 #| fig.pos: !h
 #| fig.env: "sidewaysfigure"
-#| fig.cap: "Relative root mean-squared error of the beta-density lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
+#| fig.cap: "Relative root mean-squared error of the beta function lambda2 selection parameter by number of studies, selection probability, average SMD, and between-study heterogeneity"
 
 lambda2_graph_res %>%
   filter(method %in% c("Beta")) %>%

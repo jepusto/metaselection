@@ -15,8 +15,8 @@ The combined model includes parameters that define the selection process, along 
 Following the approach outlined in previous work on step-function models [@pustejovsky2025step], we model the marginal distribution of effect size estimates rather than the joint distribution within studies. 
 In other words, the model treats each effect size as independent, ignoring its relationship with other effect sizes from the same study. 
 We adopt this marginal modeling strategy for several reasons. 
-First, it provides a parsimonious and plausible framework for selection based on the significance of individual effect sizes---often considered a primary driver of selective reporting bias---without requiring unknown assumptions about joint selection probabilities across multiple effects. 
-Second, focusing on the marginal distribution eases computational tractability by avoiding the high-dimensional integration required for multivariate selection models. 
+First, it provides a parsimonious and plausible framework for selection based on the significance of individual effect sizes---often considered a primary driver of selective reporting bias---without requiring unknown assumptions about joint selection probabilities across multiple effects, as would be necessary for fully multivariate selection models [@VanAert2026correcting].
+Second, focusing on the marginal distribution eases computational tractability by avoiding the high-dimensional integration required for multivariate selection models [@Bartos2026robust]. 
 Third, it has strong precedents in other areas of statistical analysis, including generalized estimating equations with working independence structures for longitudinal data [@Liang1986glm] and pseudo-likelihood methods for multivariate meta-analysis [@Chen2015alternative]. 
 To account for dependence among effect sizes, we pair this marginal model with cluster-robust variance estimation (RVE) or clustered bootstrapping techniques. 
 Although this approach limits interpretation to the marginal distribution and does not distinguish between study-level and outcome-level selection, it remains a practical and plausible framework for modeling selective reporting based on the statistical significance of individual estimates.
@@ -41,7 +41,7 @@ where $\boldsymbol\beta$ is an $x \times 1$ vector of regression coefficients an
 
 A $p$-value selection process is defined by a selection function that specifies the probability that an effect size is reported, conditional on its $p$-value. Letting $O$ indicate whether $Y^*$ is observed, a selection function involves specifying $\Pr\left(O = 1 | p^* \right) \propto w\left(p^*; \boldsymbol\lambda \right)$ for some strictly positive function $w\left(.; \boldsymbol\lambda\right)$ on the interval $[0, 1]$ with an unknown parameter vector $\boldsymbol\lambda$.
 
-Citkowicz and Vevea @citkowicz2017parsimonious proposed a selection function based on a truncated beta density with two parameters, providing flexibility to capture diverse selection patterns more parsimoniously than with a step function model. Because the beta density can be unbounded near 0 and 1, they proposed truncating it to make the model computationally tractable, assuming constant selection probabilities for $p$-values in the range $[0, \alpha_1]$ and $[\alpha_2, 1]$. Given these pre-specified thresholds $\alpha_1$ and $\alpha_2$ and selection parameters $\boldsymbol\lambda = (\lambda_1, \lambda_2)$, the beta density selection function is expressed by
+Citkowicz and Vevea @citkowicz2017parsimonious proposed a selection function based on a beta density with two parameters, providing flexibility to capture diverse selection patterns more parsimoniously than with a step function model. Because the beta density can be unbounded near 0 and 1, they proposed truncating it to make the model computationally tractable, assuming constant selection probabilities for $p$-values in the range $[0, \alpha_1]$ and $[\alpha_2, 1]$. Given these pre-specified thresholds $\alpha_1$ and $\alpha_2$ and selection parameters $\boldsymbol\lambda = (\lambda_1, \lambda_2)$, the beta density selection function is expressed by
 \begin{equation}
 \label{eq:beta-density-p}
 w(p^*, \boldsymbol\lambda) =  \begin{cases} 
@@ -61,15 +61,21 @@ w(Y^*_i, \sigma^*_i, \boldsymbol\lambda) =  \begin{cases}
 \end{equation}
 When $\lambda_1 = \lambda_2 = 1$, the selection function is flat and selective reporting is absent.
 
-@citkowicz2017parsimonious used extreme truncation points ($\alpha_1 = 10^{-5}$, $\alpha_2 = 1 - 10^{-5}$), but such choices can make the model overly sensitive to rare, extreme $p$-values, potentially producing implausible estimates [@hedges2017plausibility]. We instead consider more moderate, psychologically salient thresholds of $\alpha_1 = .025$ and $\alpha_2 = .975$. These thresholds correspond to the standard two-sided $\alpha = .05$ level and help stabilize estimation by preventing the selection function from being determined by a few extreme $p$-values, while still allowing the model to capture diverse selection patterns.
+The original development of the beta function selection model[@citkowicz2017parsimonious] used extreme truncation points ($\alpha_1 = 10^{-5}$, $\alpha_2 = 1 - 10^{-5}$), but such choices can make the model very sensitive to rare, extreme $p$-values, potentially producing implausible estimates [@hedges2017plausibility]. 
+We express the truncation points as explicit parameters that can be selected by the analyst, with defaults at more moderate, psychologically salient thresholds of $\alpha_1 = .025$ and $\alpha_2 = .975$.[^truncation-sensitivity] 
+These thresholds correspond to the standard two-sided $\alpha = .05$ level and help stabilize estimation by preventing the selection function from being determined by a few extreme $p$-values, while still allowing the model to capture diverse selection patterns.
 
-By varying $\lambda_1$ and $\lambda_2$, the truncated beta density can represent a wide range of editorial and researcher decision-making processes using only two parameters. Figure \@ref(fig:beta-functions) illustrates three theoretically meaningful selection patterns. 
-Figure \@ref(fig:beta-functions)a ($\lambda_1 = 0.1, \lambda_2 = 1.0$) depicts a steep drop immediately past $\alpha_1 = .025$ followed by a nearly flat lower tail, demonstrating that the beta-density function can closely approximate a classic step-function cutoff when selection is driven primarily by a strict significance threshold. 
-Figure \@ref(fig:beta-functions)b ($\lambda_1 = 0.5, \lambda_2 = 2.0$) illustrates a gradual, strictly decreasing selection curve, which aligns with a continuous preference for evidential strength: results just beyond the nominal significance threshold still retain a moderate probability of being reported as "marginally significant" trends, whereas findings pointing in the opposite direction ($p^* > .50$) face progressively steeper suppression. 
+[^truncation-sensitivity]: In the empirical example presented in the next section, we demonstrate a sensitivity analysis for the choice of truncation points.
+
+By varying $\lambda_1$ and $\lambda_2$, the truncated beta density can represent a wide range of editorial and researcher decision-making processes using only two parameters. 
+Figure \@ref(fig:beta-functions) illustrates three theoretically meaningful selection patterns. 
+Figure \@ref(fig:beta-functions)a ($\lambda_1 = 0.1, \lambda_2 = 1.0$) depicts a steep drop immediately past $\alpha_1 = .025$ followed by a nearly flat lower tail, demonstrating that the beta function can closely approximate a classic step-function cutoff when selection is driven primarily by a single, strict significance threshold. 
+Figure \@ref(fig:beta-functions)b ($\lambda_1 = 0.5, \lambda_2 = 2.0$) illustrates a gradual, strictly decreasing selection curve, which aligns with a continuous preference for evidential strength; results just beyond the nominal significance threshold still retain a moderate probability of being reported as "marginally significant" trends, whereas findings pointing in the opposite direction ($p^* > .50$) face progressively steeper suppression. 
 Finally, Figure \@ref(fig:beta-functions)c ($\lambda_1 = 0.5, \lambda_2 = 0.6$) depicts a U-shaped curve in which selection probabilities are highest near both $\alpha_1 = .025$ and $\alpha_2 = .975$ and lowest for flat-null results ($p^* \approx .50$). 
 Because $p^*$ is defined as a one-sided $p$-value, this pattern reflects two-tailed significance filtering, where statistically significant findings in the contradictory direction are still viewed as noteworthy and publishable, while non-significant null findings are suppressed.
 
-```{r beta-functions}
+```{r}
+#| label: beta-functions
 #| echo: false
 #| fig.retina: 2
 #| fig.width: 5
@@ -77,9 +83,11 @@ Because $p^*$ is defined as a one-sided $p$-value, this pattern reflects two-tai
 #| out.width: 49%
 #| fig.cap: "Examples of beta density functions"
 #| fig.subcap:
-#|    - "Decreasing selection: $\\lambda_1 = 0.5, \\lambda_2 = 2.0$"
+#|    - "Strict selection: $\\lambda_1 = 0.1, \\lambda_2 = 1.0$"
+#|    - "Gradually decreasing selection: $\\lambda_1 = 0.5, \\lambda_2 = 2.0$"
 #|    - "Complex selection: $\\lambda_1 = 0.5, \\lambda_2 = 0.6$"
 #| fig.pos: tb 
+#| fig.ncol: 2
 
 library(metaselection)
 library(ggplot2)
@@ -109,7 +117,7 @@ beta_plot <- function(y_var, fill_col) {
 
 beta_plot("step", "steelblue4")
 beta_plot("grad", "darkred")
-beta_plot("u_shape", "purple")
+beta_plot("u_shape", "orchid")
 ```
 
 ## Distribution of observed effect size estimates
@@ -143,12 +151,12 @@ These penalties provide a form of stabilization that prevents estimates from rea
 
 Estimation proceeds by maximizing the penalized log-composite-likelihood function. 
 To account for the statistical dependence between effect sizes within the same study, we construct confidence intervals using robust (sandwich-type) variance estimators based on study-level score contributions. 
-The sandwich estimator used for the beta-density selection model follows the same structural form as the one developed for the step-function selection model. `r appendix_prefix` \@ref(CRVE-details) provides additional technical details about computing the PML estimator and sandwich estimator.
+The sandwich estimator used for the beta function selection model follows the same structural form as the one developed for the step-function selection model. `r appendix_prefix` \@ref(CRVE-details) provides additional technical details about computing the PML estimator and sandwich estimator.
 
 ## Bootstrap inference
 
 To improve inference accuracy with a limited number of studies, we also implement bootstrapping procedures, which generate pseudo-samples through random resampling or reweighting of the original data. 
 In prior work [@pustejovsky2025step], we considered several bootstrap methods designed to preserve the dependence structure across clusters, including the non-parametric clustered bootstrap, two-stage bootstrap [@field2007bootstrapping; @leedouw2008resampling], and fractional random weight bootstrap [@xu2020applications; @rubin1981bayesian].
 Finding from this prior work indicated that the two-stage bootstrap consistently outperformed the alternatives, and so here we focus exclusively on two-stage bootstrapping.
-Similarly, after testing several standard bootstrap-based methods for computing confidence intervals, including percentile, basic, studentized, and bias-corrected-and-accelerated [@davison1997bootstrap; @efron1987better], we chose the percentile bootstrap method as it consistently yielded the best coverage rates.
+Similarly, after testing several standard bootstrap-based methods for computing confidence intervals, including percentile, basic, studentized, and bias-corrected-and-accelerated [@davison1997bootstrap; @efron1987better], we chose the percentile bootstrap method because it consistently yielded the best coverage rates.
 These resampling-based procedures are particularly useful in small-sample contexts where sandwich estimators may perform poorly.
