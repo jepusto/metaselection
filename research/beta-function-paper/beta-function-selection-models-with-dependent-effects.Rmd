@@ -68,6 +68,9 @@ header-includes:
 - \raggedbottom
 - \usepackage{setspace}
 - \AtBeginEnvironment{tabular}{\singlespacing}
+- \usepackage{perpage}
+- \MakePerPage{footnote}
+- \renewcommand{\thefootnote}{\fnsymbol{footnote}}
 - \usepackage{xr}
 - \newcommand{\Prob}{\text{Pr}}
 - \newcommand{\E}{\text{E}}

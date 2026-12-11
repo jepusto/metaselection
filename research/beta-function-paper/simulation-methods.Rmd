@@ -93,13 +93,15 @@ kable(
   
 ```
 
-In the full simulation, we varied $\mu$ from 0.0 to 0.80, reflecting the range of effects observed in a large-scale review of education randomized controlled trials [@kraft2020interpreting], and $\tau$ from 0.05 (minimal heterogeneity) to 0.45 (substantial heterogeneity). Within-study heterogeneity was specified relative to between-study heterogeneity using a ratio of $\omega^2 / \tau_B^2$ equal to 0 (no within-study heterogeneity) or 0.5.
+In the full simulation, we varied $\mu$ from 0.0 to 0.80, reflecting the range of effects observed in a large-scale review of education randomized controlled trials [@kraft2020interpreting]. 
+We varied $\tau$ from 0.05 (minimal heterogeneity) to 0.45 (substantial heterogeneity), a range consistent with the distribution of empirical estimates of $\tau$ observed in meta-analyses of standardized mean differences from various sub-fields of psychology [@Holzmeister2024heterogeneity; @Linden2021heterogeneity; @VanErp2017estimates]. 
+Within-study heterogeneity was specified relative to between-study heterogeneity using a ratio of $\omega^2 / \tau_B^2$ equal to 0 (no within-study heterogeneity) or 0.5.
 
 To assess the impact of working model misspecification, we manipulated the average within-study correlation $\rho$ across two levels: 0.80 (the default used in RVE software and correctly specified when $\rho = 0.80$) and 0.40 (inducing misspecification in the CHE-ISCW and PET-PEESE working models).
 
 Selective reporting was modeled as the probability of selecting non-affirmative results based on the parameters of the beta function. We considered five levels of selective reporting, including no selection ($\lambda_1 = 1.00, \lambda_2 = 1.00$), moderate selection ($\lambda_1 = 0.50, \lambda_2 = 0.90$), strong selection ($\lambda_1 = 0.20, \lambda_2 = 0.90$), very strong selection ($\lambda_1 = 0.10, \lambda_2 = 0.90$), and extreme selection ($\lambda_1 = 0.02, \lambda_2 = 0.90$).
 
-We varied the number of observed studies ($J$) from 15 to 90, covering the typical size of meta-analyses in education and psychology [@tipton2019current].
+We varied the number of observed studies ($J$) from 15 to 90, covering the typical size of meta-analyses in psychology and education [@tipton2019current; @Wu2026what].
 We simulated primary study sample sizes based on the empirical distribution in the What Works Clearinghouse database. The sample sizes in the database ranged from 37 to 2,295 with a median of 211, and the number of effect sizes ranged from 1 to 48 with a median of 3.^[
 Prior work [@pustejovsky2025step] included a condition in which the primary study sample sizes were divided by three to represent smaller studies, such as those in psychology lab settings. However, the simulation results for this condition were similar to those from the empirical distribution condition, so we have omitted it from the current simulations.]
 

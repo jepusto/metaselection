@@ -205,6 +205,9 @@
 \raggedbottom
 \usepackage{setspace}
 \AtBeginEnvironment{tabular}{\singlespacing}
+\usepackage{perpage}
+\MakePerPage{footnote}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
 \usepackage{xr}
 \newcommand{\Prob}{\text{Pr}}
 \newcommand{\E}{\text{E}}
@@ -245,7 +248,7 @@ Correspondence concerning this article should be addressed to Martyna Citkowicz,
 
 \affiliation{\vspace{0.5cm}\textsuperscript{1} American Institutes for Research\\\textsuperscript{2} University of Wisconsin-Madison}
 
-\note{~\newline December 09, 2026}
+\note{~\newline December 10, 2026}
 
 \abstract{%
 Meta-analysts seek to draw generalizable inferences by pooling findings across available studies. Such efforts are hampered by selective reporting of study findings, which distorts meta-analytic inferences when statistically significant results are reported preferentially. Many techniques are available for investigating selective reporting in meta-analyses of independent effects, but social science meta-analyses routinely involve dependent data structures, as arise when primary studies report results for multiple outcomes. Recent methodological developments that can accommodate dependent effects have focused on step-function selection models, in which the probability of reporting depends on whether a finding's p-value falls above or below pre-specified thresholds. We propose an alternative model in which the reporting probability follows a flexible, truncated beta function, avoiding the need to specify a priori thresholds. Estimation of the model accommodates dependent effect sizes using cluster-robust variance estimation or clustered bootstrapping. We demonstrate the proposed approach by re-analyzing a published meta-analysis. In extensive simulation studies, we evaluate the performance of the truncated beta model versus standard meta-analytic methods and versus step-function models to assess robustness to selection function misspecification. Results show that the beta function model yields negligible bias across diverse conditions and outperforms standard alternatives when selective reporting is present, although simpler step-function models can be more precise under mild selection. Clustered bootstrap confidence intervals provide superior coverage compared to cluster-robust variance estimation. Although conventional methods remain more precise when selection is absent, the truncated beta selection model serves as a useful tool for sensitivity analysis and estimation in larger meta-analytic databases that include dependent effects.
@@ -570,20 +573,22 @@ Number of observed studies ($J$) & 15, 30, 60, 90 & 15, 30, 60\\
 \end{tabular}
 \end{table}
 
-In the full simulation, we varied \(\mu\) from 0.0 to 0.80, reflecting the range of effects observed in a large-scale review of education randomized controlled trials\textsuperscript{45}, and \(\tau\) from 0.05 (minimal heterogeneity) to 0.45 (substantial heterogeneity). Within-study heterogeneity was specified relative to between-study heterogeneity using a ratio of \(\omega^2 / \tau_B^2\) equal to 0 (no within-study heterogeneity) or 0.5.
+In the full simulation, we varied \(\mu\) from 0.0 to 0.80, reflecting the range of effects observed in a large-scale review of education randomized controlled trials\textsuperscript{45}.
+We varied \(\tau\) from 0.05 (minimal heterogeneity) to 0.45 (substantial heterogeneity), a range consistent with the distribution of empirical estimates of \(\tau\) observed in meta-analyses of standardized mean differences from various sub-fields of psychology\textsuperscript{46--48}.
+Within-study heterogeneity was specified relative to between-study heterogeneity using a ratio of \(\omega^2 / \tau_B^2\) equal to 0 (no within-study heterogeneity) or 0.5.
 
 To assess the impact of working model misspecification, we manipulated the average within-study correlation \(\rho\) across two levels: 0.80 (the default used in RVE software and correctly specified when \(\rho = 0.80\)) and 0.40 (inducing misspecification in the CHE-ISCW and PET-PEESE working models).
 
 Selective reporting was modeled as the probability of selecting non-affirmative results based on the parameters of the beta function. We considered five levels of selective reporting, including no selection (\(\lambda_1 = 1.00, \lambda_2 = 1.00\)), moderate selection (\(\lambda_1 = 0.50, \lambda_2 = 0.90\)), strong selection (\(\lambda_1 = 0.20, \lambda_2 = 0.90\)), very strong selection (\(\lambda_1 = 0.10, \lambda_2 = 0.90\)), and extreme selection (\(\lambda_1 = 0.02, \lambda_2 = 0.90\)).
 
-We varied the number of observed studies (\(J\)) from 15 to 90, covering the typical size of meta-analyses in education and psychology\textsuperscript{46}.
+We varied the number of observed studies (\(J\)) from 15 to 90, covering the typical size of meta-analyses in psychology and education\textsuperscript{15,49}.
 We simulated primary study sample sizes based on the empirical distribution in the What Works Clearinghouse database. The sample sizes in the database ranged from 37 to 2,295 with a median of 211, and the number of effect sizes ranged from 1 to 48 with a median of 3.\footnote{
   Prior work\textsuperscript{16} included a condition in which the primary study sample sizes were divided by three to represent smaller studies, such as those in psychology lab settings. However, the simulation results for this condition were similar to those from the empirical distribution condition, so we have omitted it from the current simulations.}
 
 \subsection{Performance criteria}\label{performance-criteria}
 
 We evaluated each method's performance in terms of convergence rates, bias, root mean-squared error (RMSE), 95\% confidence interval coverage, and confidence interval width for the overall effect size \(\mu\). Bias reflects systematic deviation from the true parameter value, while RMSE captures both bias and sampling variability.
-For confidence intervals based on cluster-robust variance estimation, we defined coverage as the proportion of intervals that contained the true parameter value. For bootstrap intervals, we used \(B = 399\) replicates per simulation due to computational limits---fewer than ideal for applied use. To estimate practical coverage rates, we followed an approach similar to\textsuperscript{47}: we calculated coverage for smaller subsamples (\(B = 49, 99, 199, 299\)) randomly selected without replacement from the full set of \(B = 399\) bootstraps, fit a regression of coverage on \(1/B\), and used the intercept to extrapolate expected coverage for \(B = 1999\).
+For confidence intervals based on cluster-robust variance estimation, we defined coverage as the proportion of intervals that contained the true parameter value. For bootstrap intervals, we used \(B = 399\) replicates per simulation due to computational limits---fewer than ideal for applied use. To estimate practical coverage rates, we followed an approach similar to\textsuperscript{50}: we calculated coverage for smaller subsamples (\(B = 49, 99, 199, 299\)) randomly selected without replacement from the full set of \(B = 399\) bootstraps, fit a regression of coverage on \(1/B\), and used the intercept to extrapolate expected coverage for \(B = 1999\).
 This extrapolation technique was previously evaluated and implemented\textsuperscript{16, see Online Appendix C.3 for further details and demonstration of its performance}.
 
 \subsection{Open Practices}\label{open-practices}
@@ -763,13 +768,13 @@ their approach assumes that selective outcome reporting occurs at the level of i
 In contrast to our penalized marginal likelihood approach,\textsuperscript{22} estimate the model using the full posterior distribution of the parameters, and so fitting the model is computationally intensive.
 It would be useful to conduct head-to-head comparisons between their conditional step-function model and our marginal modeling approach in order to better understand the benefits and drawbacks of using the full posterior versus only the marginal likelihood.
 Considering this variety of recently developed models, there is also an outstanding need to develop tools for model fit assessment and model comparison.
-The recently proposed \(Z\)-curve plot\textsuperscript{48} might prove to be useful for assessing specification of the selection process in these models.
+The recently proposed \(Z\)-curve plot\textsuperscript{51} might prove to be useful for assessing specification of the selection process in these models.
 
 Finally, a notable feature of selection models is that they can be extended to incorporate predictors (moderators) that explain heterogeneity in the average effect.
 In the present study, we focused exclusively on the estimation of the marginal average effect size and did not include predictors in our simulation design.
 Although we have developed the beta function selection model to allow for meta-regression coefficients, we have not yet tested its performance in settings where effect sizes are moderated by covariates.
 Examining the accuracy and power of marginal selection models to detect moderator effects remains an important avenue for future research.
-It is also possible in principle to allow the degree of heterogeneity to vary depending on predictors, as in location-scale meta-regression models\textsuperscript{49}, or even to allow the parameters of the selection process to vary depending on features of the study, such as whether it was pre-registered\textsuperscript{cf. 50,51}.
+It is also possible in principle to allow the degree of heterogeneity to vary depending on predictors, as in location-scale meta-regression models\textsuperscript{52}, or even to allow the parameters of the selection process to vary depending on features of the study, such as whether it was pre-registered\textsuperscript{cf. 53,54}.
 
 \subsection{Conclusions}\label{conclusions}
 
@@ -991,32 +996,44 @@ The authors declare no conflicts of interest.
 \CSLLeftMargin{45. }%
 \CSLRightInline{Kraft MA. Interpreting effect sizes of education interventions. \emph{Educational researcher}. 2020;49(4):241-253.}
 
-\bibitem[\citeproctext]{ref-tipton2019current}
+\bibitem[\citeproctext]{ref-Holzmeister2024heterogeneity}
 \CSLLeftMargin{46. }%
+\CSLRightInline{Holzmeister F, Johannesson M, Böhm R, Dreber A, Huber J, Kirchler M. Heterogeneity in effect size estimates. \emph{Proceedings of the National Academy of Sciences}. 2024;121(32):e2403490121. doi:\href{https://doi.org/10.1073/pnas.2403490121}{10.1073/pnas.2403490121}}
+
+\bibitem[\citeproctext]{ref-Linden2021heterogeneity}
+\CSLLeftMargin{47. }%
+\CSLRightInline{Linden AH, Hönekopp J. Heterogeneity of research results: A new perspective from which to assess and promote progress in psychological science. \emph{Perspectives on Psychological Science}. 2021;16(2):358-376. doi:\href{https://doi.org/10.1177/1745691620964193}{10.1177/1745691620964193}}
+
+\bibitem[\citeproctext]{ref-VanErp2017estimates}
+\CSLLeftMargin{48. }%
+\CSLRightInline{Van Erp S, Verhagen J, Grasman RPPP, Wagenmakers EJ. Estimates of between-study heterogeneity for 705 meta-analyses reported in {\emph{Psychological Bulletin}} from 1990--2013. \emph{Journal of Open Psychology Data}. 2017;5(1):4. doi:\href{https://doi.org/10.5334/jopd.33}{10.5334/jopd.33}}
+
+\bibitem[\citeproctext]{ref-tipton2019current}
+\CSLLeftMargin{49. }%
 \CSLRightInline{Tipton E, Pustejovsky JE, Ahmadi H. Current practices in meta-regression in psychology, education, and medicine. \emph{Research synthesis methods}. 2019;10(2):180-194.}
 
 \bibitem[\citeproctext]{ref-boos2000montecarlo}
-\CSLLeftMargin{47. }%
+\CSLLeftMargin{50. }%
 \CSLRightInline{Boos DD, Zhang J. Monte carlo evaluation of resampling-based hypothesis tests. \emph{Journal of the American Statistical Association}. 2000;95(450):486-492. doi:\href{https://doi.org/10.1080/01621459.2000.10474226}{10.1080/01621459.2000.10474226}}
 
 \bibitem[\citeproctext]{ref-Bartos2025zcurve}
-\CSLLeftMargin{48. }%
+\CSLLeftMargin{51. }%
 \CSLRightInline{Bartoš F, Schimmack U. Z-{Curve Plot}: A visual diagnostic for publication bias in meta-analysis. doi:\href{https://doi.org/10.48550/arXiv.2509.07171}{10.48550/arXiv.2509.07171}}
 
 \bibitem[\citeproctext]{ref-viechtbauer2022locationscale}
-\CSLLeftMargin{49. }%
+\CSLLeftMargin{52. }%
 \CSLRightInline{Viechtbauer W, López‐López JA. Location‐scale models for meta‐analysis. \emph{Research Synthesis Methods}. Published online April 2022:jrsm.1562. doi:\href{https://doi.org/10.1002/jrsm.1562}{10.1002/jrsm.1562}}
 
 \bibitem[\citeproctext]{ref-vanaert2025metaanalyzing}
-\CSLLeftMargin{50. }%
+\CSLLeftMargin{53. }%
 \CSLRightInline{Van Aert RCM. Meta-analyzing nonpreregistered and preregistered studies. \emph{Psychological Methods}. Published online February 17, 2025. doi:\href{https://doi.org/10.1037/met0000719}{10.1037/met0000719}}
 
 \bibitem[\citeproctext]{ref-coburn2015publication}
-\CSLLeftMargin{51. }%
+\CSLLeftMargin{54. }%
 \CSLRightInline{Coburn KM, Vevea JL. Publication bias as a function of study characteristics. \emph{Psychological Methods}. 2015;20(3):310-330. doi:\href{https://doi.org/10.1037/met0000046}{10.1037/met0000046}}
 
 \bibitem[\citeproctext]{ref-Chung2013nondegenerate}
-\CSLLeftMargin{52. }%
+\CSLLeftMargin{55. }%
 \CSLRightInline{Chung Y, Rabe-Hesketh S, Dorie V, Gelman A, Liu J. A nondegenerate penalized likelihood estimator for variance parameters in multilevel models. \emph{Psychometrika}. 2013;78(4, 4):685-709. doi:\href{https://doi.org/10.1007/s11336-013-9328-2}{10.1007/s11336-013-9328-2}}
 
 \end{CSLReferences}
@@ -1037,7 +1054,7 @@ p_{\boldsymbol\beta}(\boldsymbol\beta) = -\frac{1}{16} \sum_{p=1}^x \beta_p^4.
 \end{equation}
 This prior penalty is depicted in Figure \ref{fig:prior-penalties}a. The penalty is nearly flat when \(|\beta_p| < 1\), but becomes sharper and more informative when \(|\beta_p| > 2\).
 
-Following work on priors for variance parameters in multi-level models\textsuperscript{52}, we use a penalty term for the log-heterogeneity parameter that is equivalent to putting a \(\Gamma(1, \frac{1}{5})\) prior on \(\tau\). The penalty for the log-heterogeneity parameter \(\gamma\) is given by
+Following work on priors for variance parameters in multi-level models\textsuperscript{55}, we use a penalty term for the log-heterogeneity parameter that is equivalent to putting a \(\Gamma(1, \frac{1}{5})\) prior on \(\tau\). The penalty for the log-heterogeneity parameter \(\gamma\) is given by
 \begin{equation}
 \label{eq:gamma-prior}
 p_{\gamma}(\gamma) = \frac{1}{2} \gamma - 5 \exp\left(\frac{\gamma}{2}\right),
