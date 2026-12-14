@@ -30,7 +30,9 @@ design_conditions <-
     batch = 1,
     iterations = 2000L,
     comparison_methods = "All",
-    summarize_performance = TRUE
+    summarize_performance = TRUE,
+    censor_fun = "beta",
+    delta_2 = if_else(delta_1 == 1, 1, 0.9)
   )
 
 
@@ -55,23 +57,37 @@ bootstrap_conditions <-
     bootstrap = "two-stage",
     iterations = 25L,
     comparison_methods = "None",
-    summarize_performance = FALSE
+    summarize_performance = FALSE,
+    censor_fun = "beta",
+    delta_2 = if_else(delta_1 == 1, 1, 0.9)
+  )
+
+step_factors <- c(bootstrap_factors, list(delta_ratio = c(0.5, 1)))
+
+step_conditions <- 
+  expand_grid(!!!step_factors) %>%
+  mutate(
+    bootstrap = "two-stage",
+    iterations = 25L,
+    comparison_methods = "None",
+    summarize_performance = FALSE,
+    censor_fun = "step",
+    delta_2 = delta_ratio * delta_1
   )
 
 all_params <- 
-  bind_rows(design_conditions, bootstrap_conditions) |>
+  bind_rows(design_conditions, bootstrap_conditions, step_conditions) |>
   mutate(
     omega = tau * sqrt(het_ratio),
-    delta_2 = if_else(delta_1 == 1, 1, 0.9),
     priors = "Weak",
     seed = 20250520L + 1:dplyr::n(),
     row = row_number()
   ) %>%
-  select(-het_ratio)
+  select(-het_ratio, -delta_ratio)
 
 saveRDS(all_params, file = "research/beta-function-simulations/simulation_parameters.rds")
 
 all_params %>% 
-  filter(bootstrap == "two-stage", batch >= 61L) %>%
+  filter(censor_fun == "step", batch > 60L, batch <= 80L) %>%
   select(row) %>%
   write_csv(file = "research/beta-function-simulations/batches-to-run.csv", col_names = FALSE)

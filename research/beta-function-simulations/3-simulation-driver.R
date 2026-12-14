@@ -12,7 +12,8 @@ run_sim <- function(
   cor_sd, 
   delta_1, 
   delta_2,
-  censor_fun = beta_fun,
+  censor_fun = "beta",
+  cut_vals = c(.025, .500),
   n_ES_dat = wwc_es,
   n_multiplier = 1,
   steps = c(.025, .975),
@@ -77,7 +78,11 @@ run_sim <- function(
     true_param = c(mean_smd, log(total_var), log(delta_1), log(delta_2))
   )
   
-  censor_fun_param <- censor_fun(delta_1 = delta_1, delta_2 = delta_2)
+  if (censor_fun == "beta") {
+    censor_fun_param <- beta_fun(delta_1 = delta_1, delta_2 = delta_2)
+  } else if (censor_fun == "step") {
+    censor_fun_param <- step_fun(cut_vals = cut_vals, weights = c(delta_1, delta_2))
+  }
   
   n_ES_dat$n <- round(n_multiplier * n_ES_dat$n)
   n_ES_sim <- n_ES_empirical(n_ES_dat)
