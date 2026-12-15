@@ -19,38 +19,28 @@ test_that("build_model_frame works properly.", {
   
   build_model_frame(data = dat, yi = smd, sei = se) |>
     check_dims(k, 2L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues) |>
-    check_dims(k, 3L)
   build_model_frame(data = dat, yi = smd, sei = se, ai = aweights) |>
     check_dims(k, 3L)
   build_model_frame(data = dat, yi = smd, vi = v) |>
     check_dims(k, 2L)
-  build_model_frame(data = dat, yi = smd, vi = v, pi = pvalues) |>
-    check_dims(k, 3L)
   build_model_frame(data = dat, yi = smd, vi = v, ai = aweights) |>
     check_dims(k, 3L)
-  build_model_frame(data = dat, yi = smd, vi = v, pi = pvalues, ai = aweights) |>
-    check_dims(k, 4L)
   
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, subset = NULL) |>
-    check_dims(k, 4L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, subset = cl != "D") |>
-    check_dims(sum(dat$cl != "D"), 4L)  
-  build_model_frame(data = dat, yi = smd, vi = v, pi = pvalues, ai = aweights, subset = NULL) |>
-    check_dims(k, 4L)
-  build_model_frame(data = dat, yi = smd, vi = v, pi = pvalues, ai = aweights, subset = cl != "D") |>
-    check_dims(sum(dat$cl != "D"), 4L)  
+  build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, subset = NULL) |>
+    check_dims(k, 3L)
+  build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, subset = cl != "D") |>
+    check_dims(sum(dat$cl != "D"), 3L)  
+  build_model_frame(data = dat, yi = smd, vi = v, ai = aweights, subset = NULL) |>
+    check_dims(k, 3L)
+  build_model_frame(data = dat, yi = smd, vi = v, ai = aweights, subset = cl != "D") |>
+    check_dims(sum(dat$cl != "D"), 3L)  
   
   build_model_frame(data = dat, yi = smd, sei = se, cluster = cl) |>
     check_dims(k, 3L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, cluster = cl) |>
-    check_dims(k, 4L)
   build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, cluster = cl) |>
     check_dims(k, 4L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, cluster = cl) |>
-    check_dims(k, 5L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, cluster = cl, subset = sz1 == "E") |>
-    check_dims(sum(dat$sz1 == "E"), 5L)
+  build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, cluster = cl, subset = sz1 == "E") |>
+    check_dims(sum(dat$sz1 == "E"), 4L)
   
   build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1) |>
     check_dims(k, 3L)
@@ -69,14 +59,14 @@ test_that("build_model_frame works properly.", {
   build_model_frame(data = dat, yi = smd, vi = v, sel_zero_mods = ~ 0 + sz1 * sz2, subset = aweights > 4) |>
     check_dims(sum(dat$aweights > 4), 4L)
   
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, var_mods = ~ v1) |>
+  build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, var_mods = ~ v1) |>
+    check_dims(k, 4L)
+  build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, sel_mods = ~ z1 + z2 + z1:z2) |>
     check_dims(k, 5L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, sel_mods = ~ z1 + z2 + z1:z2) |>
-    check_dims(k, 6L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, sel_mods = list(~ z1, ~ z1 + z2)) |>
-    check_dims(k, 6L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 6L)
+  build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, sel_mods = list(~ z1, ~ z1 + z2)) |>
+    check_dims(k, 5L)
+  build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, sel_zero_mods = ~ 0 + sz1 * sz2) |>
+    check_dims(k, 5L)
   
   build_model_frame(data = dat, yi = smd, sei = se, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2) |>
     check_dims(k, 5L)
@@ -90,86 +80,72 @@ test_that("build_model_frame works properly.", {
   build_model_frame(data = dat, yi = smd, sei = se, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2) |>
     check_dims(k, 6L)
 
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2) |>
-    check_dims(k, 8L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2)) |>
-    check_dims(k, 8L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 8L)
+  build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2) |>
+    check_dims(k, 7L)
+  build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2)) |>
+    check_dims(k, 7L)
+  build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_zero_mods = ~ 0 + sz1 * sz2) |>
+    check_dims(k, 7L)
 
   build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
     check_dims(k, 7L)
   build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2) |>
     check_dims(k, 7L)
 
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 8L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 8L)
-
   build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
     check_dims(k, 8L)
   build_model_frame(data = dat, yi = smd, sei = se, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2) |>
     check_dims(k, 8L)
   
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 9L)
   build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
     check_dims(k, 9L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 10L)
   
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, cluster = cl, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 10L)
+  build_model_frame(data = dat, yi = smd, sei = se, cluster = cl, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
+    check_dims(k, 9L)
   build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, cluster = cl, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) |>
     check_dims(k, 10L)
-  build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, cluster = cl, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2) |>
-    check_dims(k, 11L)
   
   # Error if yi or (sei and vi) or data arguments missing
   expect_error(
-    build_model_frame(data = dat, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)     
+    build_model_frame(data = dat, sei = se, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, vi = v, pi = pvalues, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)     
+    build_model_frame(data = dat, vi = v, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)     
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, pi = pvalues, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) 
+    build_model_frame(data = dat, yi = smd, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2) 
   )
   expect_error(
-    build_model_frame(yi = smd, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)     
+    build_model_frame(yi = smd, sei = se, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)     
   )
   expect_error(
-    build_model_frame(yi = smd, vi = v, sei = se, pi = pvalues, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)     
+    build_model_frame(yi = smd, vi = v, sei = se, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = ~ z1 + z2 + z1:z2, sel_zero_mods = ~ 0 + sz1 * sz2)     
   )
   
   # Error if variable names do not occur in data
   expect_error(
-    build_model_frame(data = dat, yi = di, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
+    build_model_frame(data = dat, yi = di, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, sei = sei, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
+    build_model_frame(data = dat, yi = smd, sei = sei, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, vi = Var_i, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
+    build_model_frame(data = dat, yi = smd, vi = Var_i, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, sei = se, pi = pval, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
+    build_model_frame(data = dat, yi = smd, sei = se, ai = awt, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = awt, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
+    build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
+    build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1a, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1a, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
+    build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1a, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
   )
   expect_error(
-    build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1a, ~ z1 + z2), sel_zero_mods = ~ 0 + sz1 * sz2)
-  )
-  expect_error(
-    build_model_frame(data = dat, yi = smd, sei = se, pi = pvalues, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + szb1 * sz2)
+    build_model_frame(data = dat, yi = smd, sei = se, ai = aweights, mean_mods = ~ 0 + x1, var_mods = ~ v1, sel_mods = list(~ z1, ~ z1 + z2), sel_zero_mods = ~ 0 + szb1 * sz2)
   )
 })
 

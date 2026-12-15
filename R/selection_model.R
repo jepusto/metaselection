@@ -1,13 +1,14 @@
 #' 
 #' @importFrom Formula as.Formula
 
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-
+# Construct model frame from input variable names and (potentially) several formulas
 
 build_model_frame <- function(
     data,
     yi,
     vi,
     sei,
-    pi,
     ai,
     cluster,
     subset = NULL,
@@ -16,15 +17,16 @@ build_model_frame <- function(
     sel_mods = NULL,
     sel_zero_mods = NULL
 ) {
+  
   if (missing(yi) || (missing(sei) & missing(vi))) stop("You must specify an effect size variable yi and a variance variable vi or a standard error variable sei.")
   if (!missing(sei) & !missing(vi)) stop("You must specify either a variance variable vi or a standard error variable sei, but not both.")
+  
   yi_str <- deparse(substitute(yi))
   vi_str <- if (missing(vi)) NULL else deparse(substitute(vi))
   sei_str <- if(missing(sei)) NULL else deparse(substitute(sei))
-  pi_str <- if (missing(pi)) NULL else deparse(substitute(pi))
   ai_str <- if (missing(ai)) NULL else deparse(substitute(ai))
   cl_str <- if (missing(cluster)) NULL else deparse(substitute(cluster))
-  yi_sei <- reformulate(c(vi_str, sei_str, pi_str, ai_str, cl_str), response = yi_str)
+  yi_sei <- reformulate(c(vi_str, sei_str, ai_str, cl_str), response = yi_str)
   subset <- eval(substitute(subset), envir = data)
   
   formula_list <- list(yi_sei = yi_sei)
@@ -39,6 +41,92 @@ build_model_frame <- function(
   combined_formula <- do.call(Formula::as.Formula, formula_list)
   model.frame(combined_formula, data = data, subset = subset)
 }
+
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-
+# Construct relevant vectors and matrices from input arguments
+
+construct_data <- function(
+    data,
+    yi,
+    vi,
+    sei,
+    ai,
+    cluster,
+    steps,
+    subset = NULL,
+    mean_mods = NULL,
+    var_mods = NULL,
+    sel_mods = NULL,
+    sel_zero_mods = NULL,
+    alternative = "greater"
+) {
+  
+  
+  # Create common model frame
+  
+  cl <- match.call()
+  m <- match(c("data","yi", "vi", "sei", "ai", "cluster","subset", "mean_mods", 
+               "var_mods", "sel_mods", "sel_zero_mods"), names(cl), 0L)
+  mf <- cl[c(1L, m)]
+  mf[[1L]] <- str2lang("metaselection:::build_model_frame")
+  mf <- eval(mf, parent.frame())
+  
+  # Evaluate yi, sei, pi, ai from model frame
+  
+  Hsgn <- if (alternative=="greater") 1L else -1L
+  
+  yi <- eval(cl$yi, envir = mf)
+  
+  vi <- if (missing(vi)) NULL else eval(cl$vi, envir = mf)
+  sei <- if (missing(sei)) sqrt(vi) else eval(cl$sei, envir = mf)
+  pi <- pnorm(Hsgn * yi / sei, lower.tail = FALSE)
+  
+  ai <- if (missing(ai)) NULL else eval(cl$ai, envir = mf)
+  cluster <- if (missing(cluster)) NULL else eval(cl$cluster, envir = mf)
+  
+  # Create matrices X, U, Z0, Z_1,... from data formulas
+  
+  X <- if (is.null(mean_mods)) NULL else do.call(model.matrix, list(object = mean_mods, data = mf))
+  U <- if (is.null(var_mods)) NULL else do.call(model.matrix, list(object = var_mods, data = mf))
+  Z0 <- if (is.null(sel_zero_mods)) NULL else {
+    sel_zero_terms <- stats::terms(sel_zero_mods)
+    attr(sel_zero_terms, "intercept") <- 0L
+    do.call(model.matrix, list(object = sel_zero_terms, data = mf))
+  }
+  if (is.null(sel_mods)) {
+    Z <- NULL
+  } else {
+    if (is.list(sel_mods)) {
+      if (length(sel_mods) != length(steps)) stop("sel_mods must be a list with length equal to the number of steps.")
+      Z <- lapply(sel_mods, model.matrix, data = mf)
+    } else {
+      Z1 <- do.call(model.matrix, list(object = sel_mods, data = mf))
+      Z <- rep(list(Z1), times = length(steps))
+    }
+  }
+  
+  
+  return(
+    list(
+      yi = yi,
+      vi = vi,
+      sei = sei,
+      pi = pi,
+      ai = ai,
+      cluster = cluster,
+      X = X,
+      U = U,
+      Z0 = Z0,
+      Z = Z,
+      Hsgn = Hsgn
+    )
+  )
+  
+}
+
+
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-
+# Find starting values for model parameters
 
 find_starting_values <- function(
   yi, 
@@ -83,6 +171,10 @@ find_starting_values <- function(
   return(theta)
   
 }
+
+
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-
+# Model-fitting function
 
 fit_selection_model <- function(
   yi, 
@@ -488,26 +580,9 @@ fit_selection_model <- function(
   
 }
 
-two_stage_sample <- function(cluster) {
-  m <- nlevels(cluster)
-  i <- 1L
-  while (length(unique(i)) == 1) {
-    i <- sample.int(n = m, replace = TRUE)
-  }
-  dim(i) <- c(1, m)
-  bi <- apply(i, 1, tabulate, m)
-  
-  ki <- table(cluster)
-  bi_list <- mapply(
-    function(ki,a) tabulate(sample.int(ki, a * ki, replace = TRUE), nbins = ki),
-    ki = ki, 
-    a = bi[,1],
-    SIMPLIFY = FALSE
-  )
-  
-  unsplit(bi_list,cluster)
-  
-}
+
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-
+# Bootstrapping
 
 bootstrap_selmodel <- function(
     yi, 
@@ -648,7 +723,30 @@ bootstrap_selmodel <- function(
   return(est)
 }
 
+two_stage_sample <- function(cluster) {
+  m <- nlevels(cluster)
+  i <- 1L
+  while (length(unique(i)) == 1) {
+    i <- sample.int(n = m, replace = TRUE)
+  }
+  dim(i) <- c(1, m)
+  bi <- apply(i, 1, tabulate, m)
+  
+  ki <- table(cluster)
+  bi_list <- mapply(
+    function(ki,a) tabulate(sample.int(ki, a * ki, replace = TRUE), nbins = ki),
+    ki = ki, 
+    a = bi[,1],
+    SIMPLIFY = FALSE
+  )
+  
+  unsplit(bi_list,cluster)
+  
+}
 
+
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-
+# Jack-knife routine
 
 jackknife_selmodel <- function(
     est,
@@ -707,6 +805,7 @@ jackknife_selmodel <- function(
   
   do.call(rbind, jack_vals)
 }
+
 
 #' @title Estimate step or beta selection model
 #'
@@ -905,7 +1004,6 @@ selection_model <- function(
   
   selection_type <- match.arg(selection_type)
   alternative <- match.arg(alternative, c("greater","less"))
-  Hsgn <- if (alternative=="greater") 1L else -1L
   
   if (!is.null(priors) && !inherits(priors, "selmodel_prior")) {
     stop("priors must be NULL or a selmodel_prior object created by define_priors().")
@@ -953,35 +1051,26 @@ selection_model <- function(
   }
   
   
-  # Create common model frame
+  # Build the data from components
   
   cl <- match.call()
-  m <- match(c("data","yi", "vi", "sei", "ai", "cluster","subset", "mean_mods", 
-               "var_mods", "sel_mods", "sel_zero_mods"), names(cl), 0L)
-  mf <- cl[c(1L, m)]
-  mf[[1L]] <- str2lang("metaselection:::build_model_frame")
-  mf <- eval(mf, parent.frame())
-  
-  # Evaluate yi, sei, pi, ai from model frame
-  
-  yi <- eval(cl$yi, envir = mf)
+  m <- match(c("data","yi", "vi", "sei", "ai", "cluster", "steps", "subset", "mean_mods", 
+               "var_mods", "sel_mods", "sel_zero_mods", "alternative"), names(cl), 0L)
+  model_data <- cl[c(1L, m)]
+  model_data[[1L]] <- str2lang("metaselection:::construct_data")
+  model_data <- eval(model_data, parent.frame())
 
-  vi <- if (missing(vi)) NULL else eval(cl$vi, envir = mf)
-  sei <- if (missing(sei)) sqrt(vi) else eval(cl$sei, envir = mf)
-  pi <- pnorm(Hsgn * yi / sei, lower.tail = FALSE)
   
-  ai <- if (missing(ai)) NULL else eval(cl$ai, envir = mf)
-  cluster <- if (missing(cluster)) NULL else eval(cl$cluster, envir = mf)
+  # Additional data checks
   
-  
-  if (!is.null(cluster)) {
-    n_clusters <- length(unique(cluster))
+  if (!is.null(model_data$cluster)) {
+    n_clusters <- length(unique(model_data$cluster))
     if (n_clusters < 3L) stop("The data contain fewer than three unique clusters. This method will not provide valid results.")
   }
   
   if (valence_check) {
-    valence <- sign(stats::median(yi))
-    if (valence != Hsgn) {
+    valence <- sign(stats::median(model_data$yi))
+    if (valence != model_data$Hsgn) {
       valence_lab <- if (valence < 0) "negative" else "positive"
       msg <- paste0(
         "Most of the effect size estimates are ", 
@@ -993,32 +1082,18 @@ selection_model <- function(
     }
   }
   
-  
-  # Create matrices X, U, Z0, Z_1,... from data formulas
-  
-  X <- if (is.null(mean_mods)) NULL else do.call(model.matrix, list(object = mean_mods, data = mf))
-  U <- if (is.null(var_mods)) NULL else do.call(model.matrix, list(object = var_mods, data = mf))
-  Z0 <- if (is.null(sel_zero_mods)) NULL else {
-    sel_zero_terms <- stats::terms(sel_zero_mods)
-    attr(sel_zero_terms, "intercept") <- 0L
-    do.call(model.matrix, list(object = sel_zero_terms, data = mf))
-  }
-  if (is.null(sel_mods)) {
-    Z <- NULL
-  } else {
-    if (is.list(sel_mods)) {
-      if (length(sel_mods) != length(steps)) stop("sel_mods must be a list with length equal to the number of steps.")
-      Z <- lapply(sel_mods, model.matrix, data = mf)
-    } else {
-      Z1 <- do.call(model.matrix, list(object = sel_mods, data = mf))
-      Z <- rep(list(Z1), times = length(steps))
-    }
-  }
+
   
   res <- fit_selection_model(
-    yi = yi, sei = sei, pi = pi, ai = ai, cluster = cluster, 
-    X = X, U = U, Z0 = Z0, Z = Z,
-    Hsgn = Hsgn,
+    yi = model_data$yi, sei = model_data$sei, 
+    pi = model_data$pi, 
+    ai = model_data$ai, 
+    cluster = model_data$cluster, 
+    X = model_data$X, 
+    U = model_data$U, 
+    Z0 = model_data$Z0, 
+    Z = model_data$Z,
+    Hsgn = model_data$Hsgn,
     steps = steps,
     priors = priors,
     vcov_type = vcov_type, 
@@ -1085,9 +1160,15 @@ selection_model <- function(
     booties_df <- future.apply::future_replicate(reps, {
       p()
       bootstrap_selmodel(
-        yi = yi, sei = sei, pi = pi, ai = ai, cluster = cluster, 
-        X = X, U = U, Z0 = Z0, Z = Z,
-        Hsgn = Hsgn,
+        yi = model_data$yi, sei = model_data$sei, 
+        pi = model_data$pi, 
+        ai = model_data$ai, 
+        cluster = model_data$cluster, 
+        X = model_data$X, 
+        U = model_data$U, 
+        Z0 = model_data$Z0, 
+        Z = model_data$Z,
+        Hsgn = model_data$Hsgn,
         priors = priors,
         steps = steps,
         vcov_type = boot_sandwich, 
@@ -1110,9 +1191,15 @@ selection_model <- function(
     if ("BCa" %in% CI_type) {
       res$jack_vals <- jackknife_selmodel(
         est = res$est$Est,
-        yi = yi, sei = sei, pi = pi, ai = ai, cluster = cluster, 
-        X = X, U = U, Z0 = Z0, Z = Z,
-        Hsgn = Hsgn,
+        yi = model_data$yi, sei = model_data$sei, 
+        pi = model_data$pi, 
+        ai = model_data$ai, 
+        cluster = model_data$cluster, 
+        X = model_data$X, 
+        U = model_data$U, 
+        Z0 = model_data$Z0, 
+        Z = model_data$Z,
+        Hsgn = model_data$Hsgn,
         priors = priors,
         steps = steps,
         selection_type = selection_type,
@@ -1148,9 +1235,16 @@ selection_model <- function(
   if (selection_type == "step") {
     predictions <- parse_step_params(
       theta = res$est$Est,
-      yi = yi, sei = sei, pi = pi, ai = ai, 
+      yi = model_data$yi, sei = model_data$sei, 
+      pi = model_data$pi, 
+      ai = model_data$ai, 
       steps = steps, 
-      X = X, U = U, Z0 = Z0, Z = Z, Hsgn = Hsgn, calc_Ai = TRUE
+      X = model_data$X, 
+      U = model_data$U, 
+      Z0 = model_data$Z0, 
+      Z = model_data$Z,
+      Hsgn = model_data$Hsgn, 
+      calc_Ai = TRUE
     )
     sel_params <- sum(predictions$z_dim)
     sel_zero_params <- predictions$z0_dim
@@ -1158,9 +1252,13 @@ selection_model <- function(
   } else if (selection_type == "beta") {
     predictions <- parse_beta_params(
       theta = res$est$Est,
-      yi = yi, sei = sei, pi = pi, 
+      yi = model_data$yi, sei = model_data$sei, 
+      pi = model_data$pi, 
       alpha = steps, 
-      X = X, U = U, Hsgn = Hsgn, calc_Ai = TRUE
+      X = model_data$X, 
+      U = model_data$U, 
+      Hsgn = model_data$Hsgn, 
+      calc_Ai = TRUE
     )
     sel_params <- 2L
     sel_zero_params <- 0L
@@ -1170,7 +1268,7 @@ selection_model <- function(
   # Finish building selmodel object
   
   res$cl <- cl
-  res$mf <- mf
+  res$model_data <- model_data
   res$selection_type <- selection_type
   res$alternative <- alternative
   res$steps <- steps
@@ -1186,16 +1284,16 @@ selection_model <- function(
   )
   res$predictions <- predictions[c("mu","tausq","eta","lambda_full","weight_vec","cats","B_mat","Ai")]
   
-  if (!is.null(cluster)) res$n_clusters <- n_clusters else res$n_clusters <- NULL
+  if (!is.null(model_data$cluster)) res$n_clusters <- n_clusters else res$n_clusters <- NULL
   res$n_effects <- predictions$k
   
   res$ptable <- create_ptable(
-    pvals = pi,
-    cluster = cluster,
+    pvals = model_data$pi,
+    cluster = model_data$cluster,
     steps = steps
   )
   
-  res$selmods <- Z
+  res$selmods <- model_data$Z
   
   return(res)
 }

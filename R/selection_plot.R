@@ -118,9 +118,7 @@ selection_wts.step.selmodel <- function(mod, pvals = NULL, ref_pval = NULL, boot
   if (length(ref_pval) > 1) stop("`ref_pval` must be a single value.")
   
   if (is.null(pvals)) {
-    yi <- eval(mod$cl$yi, envir = mod$mf)
-    sei <- eval(mod$cl$sei, envir = mod$mf)
-    pvals <- pnorm(yi / sei, lower.tail = FALSE)
+    pvals <- model$model_data$pi
   }
   
   zeta <- mod$est$Est[grepl("zeta", mod$est$param)]
@@ -178,9 +176,7 @@ selection_wts.beta.selmodel <- function(mod, pvals = NULL, ref_pval = NULL, boot
   if (length(ref_pval) > 1) stop("`ref_pval` must be a single value.")
   
   if (is.null(pvals)) {
-    yi <- eval(mod$cl$yi, envir = mod$mf)
-    sei <- eval(mod$cl$sei, envir = mod$mf)
-    pvals <- pnorm(yi / sei, lower.tail = FALSE)
+    pvals <- model$model_data$pi
   }
   
   zeta <- mod$est$Est[grepl("zeta", mod$est$param)]
