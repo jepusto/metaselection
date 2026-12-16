@@ -7,9 +7,10 @@ editor_options:
     wrap: sentence
 ---
 
-We conducted a Monte Carlo simulation study to assess the performance of the marginal beta function selection model and to investigate whether the form of the assumed selection mechanism matters for estimation of average effect size.
+We conducted Monte Carlo simulation studies to assess the performance of the marginal beta function selection model and to investigate whether the form of the assumed selection mechanism matters for estimation of average effect size.
+In particular, we examined the performance of the model both under conditions where its assumptions were consistent with the actual form of the selection process as well as under conditions of mis-specification, in which effects were selected based on a step function selection process.
 The simulations covered a wide range of conditions in which primary studies contributed multiple, statistically dependent effect size estimates.
-We compared estimates based on the beta function model to estimates generated from three existing methods: (1) a new version of the correlated hierarchical effects model with inverse sampling-covariance weights (CHE-ISCW), which accounts for dependency but not selective reporting [@chen2024adapting]; (2) the PET-PEESE method, which addresses selective reporting and has been adapted to handle dependent data structures [@stanley2014meta]; and (3) a step-function selection model that accounts for both selective reporting and dependent effects [@pustejovsky2025step].
+We compared estimates based on the beta function model to estimates generated from three existing methods: (1) a new version of the correlated hierarchical effects model with inverse sampling-covariance weights (CHE-ISCW), which accounts for dependency but not selective reporting [@chen2024adapting]; (2) the PET-PEESE method, which addresses selective reporting and has been adapted to handle dependent data structures [@stanley2014meta]; and (3) one- and two-parameter step-function selection models that account for both selective reporting and dependent effects [@pustejovsky2025step].
 We evaluated the model estimates based on convergence rates, bias, accuracy, confidence interval coverage, and confidence interval width for estimating the average effect size of the unselected distribution.
 We evaluated bootstrap confidence interval performance under a narrower set of conditions to limit computational burden. 
 
@@ -19,9 +20,12 @@ The code relied on several R packages, including metafor [@Viechtbauer2010conduc
 
 ## Data generation
 
-We generated simulated data using an approach similar to prior work [@pustejovsky2025step], with the key difference that effect size estimates were selected for inclusion based on the beta function selection model. For each simulated meta-analysis, we generated a pool of primary studies using a correlated-and-hierarchical effects model, with effect size estimates selected for inclusion according to probabilities defined by the beta function selection model. Each study followed a two-group design, with sample sizes and numbers of effect sizes per study drawn from an empirical distribution based on the What Works Clearinghouse database. We generated outcome correlations across studies by sampling from a beta distribution with mean $\rho$ and standard deviation 0.05, then assumed a constant correlation between pairs of outcomes within a study.
+We generated simulated data using an approach similar to prior work [@pustejovsky2025step], with the key difference that effect size estimates were selected for inclusion either based on the beta function selection model or based on a step-function model. 
+For each simulated meta-analysis, we generated a pool of primary studies using a correlated-and-hierarchical effects model, with effect size estimates selected for inclusion according to probabilities defined by the beta function selection model. 
+Each study followed a two-group design, with sample sizes and numbers of effect sizes per study drawn from an empirical distribution based on the What Works Clearinghouse database. 
+We generated outcome correlations across studies by sampling from a beta distribution with mean $\rho$ and standard deviation 0.05, then assumed a constant correlation between pairs of outcomes within a study.
 
-Within each study, we simulated a study-level average effect size $\delta_j$ from a normal distribution with mean $\mu$ and variance $\tau^2_B$, then generated individual effect size parameters from a normal distribution centered at $\delta_j$ with variance $\omega^2$. Using these parameters, we drew multivariate normal outcomes for participants equally divided into treatment and control groups and computed standardized mean differences with Hedges’s $g$ small sample bias correction. One-sided $p$-values were computed for each effect size, and individual effect sizes were then selected for inclusion in the dataset, with selection probabilities determined by the beta function selection model with parameters $\lambda_1,\lambda_2$.
+Within each study, we simulated a study-level average effect size $\delta_j$ from a normal distribution with mean $\mu$ and variance $\tau^2_B$, then generated individual effect size parameters from a normal distribution centered at $\delta_j$ with variance $\omega^2$. Using these parameters, we drew multivariate normal outcomes for participants equally divided into treatment and control groups and computed standardized mean differences with Hedges’s $g$ small sample bias correction. One-sided $p$-values were computed for each effect size, and individual effect sizes were then selected for inclusion in the dataset, with selection probabilities determined by a beta or step function selection model with parameters $\lambda_1,\lambda_2$.
 We repeated this process until the simulated meta-analytic dataset included at total of $J$ studies with at least one observed result.
 
 ## Estimation methods
@@ -46,7 +50,20 @@ The main distinction between the selection models lies in the assumed functional
 
 ## Experimental design
 
-We examined performance across a range of simulation conditions, summarized in Table \@ref(tab:sim-design). Manipulated parameters included overall average standardized mean difference ($\mu$), between-study heterogeneity ($\tau_B$), ratio of within- to between-study heterogeneity ($\omega^2 / \tau^2$), average correlation between outcomes ($\rho$), selection parameters ($\lambda_1, \lambda_2$), and number of observed studies ($J$). The full simulation crossed all parameter values for a total of $4 \times 4 \times 2 \times 2 \times 5 \times 4 = `r formatC(4 * 4 * 2 * 2 * 5 * 4, big.mark = ",")`$ conditions. For the more computationally intensive bootstrap simulations, we limited the design to a smaller subset of $4 \times 2 \times 2 \times 1 \times 3 \times 3 = `r formatC(4 * 2 * 2 * 1 * 3 * 3, big.mark = ",")`$ conditions, focusing on smaller meta-analyses and reducing values for factors where results were stable (e.g., $\tau = 0.15$). For each condition, we generated 2,000 replications. 
+We examined performance across a range of simulation conditions, summarized in Table \@ref(tab:sim-design). Manipulated parameters included overall average standardized mean difference ($\mu$), between-study heterogeneity ($\tau_B$), ratio of within- to between-study heterogeneity ($\omega^2 / \tau^2$), average correlation between outcomes ($\rho$), selection parameters ($\lambda_1, \lambda_2$), and number of observed studies ($J$). 
+We generated 2,000 replications under each condition. 
+
+We examined estimator performance in two distinct settings involving different selection processes.
+The first and second simulations focus on settings in which the beta function model is correctly specified, with effect size estimates selected based on the truncated beta function.
+In the first simulation, we considered five levels of selective reporting, including no selection ($\lambda_1 = 1.00, \lambda_2 = 1.00$), moderate selection ($\lambda_1 = 0.50, \lambda_2 = 0.90$), strong selection ($\lambda_1 = 0.20, \lambda_2 = 0.90$), very strong selection ($\lambda_1 = 0.10, \lambda_2 = 0.90$), and extreme selection ($\lambda_1 = 0.02, \lambda_2 = 0.90$).
+All parameter values were crossed for a total of $4 \times 4 \times 2 \times 2 \times 5 \times 4 = `r formatC(4 * 4 * 2 * 2 * 5 * 4, big.mark = ",")`$ conditions. 
+
+The second simulation focused the performance of bootstrap confidence intervals. Due to the computational burden, we limited the design to a smaller subset of $4 \times 2 \times 2 \times 1 \times 3 \times 3 = `r formatC(4 * 2 * 2 * 1 * 3 * 3, big.mark = ",")`$ conditions, focusing on smaller meta-analyses and reducing values for factors where results were stable (e.g., $\tau = 0.15$)
+
+The third simulation focused on settings in which the beta function model was mis-specified and effect size estimates were selected based on a step function with steps at $\alpha_1 = .025$ and $\alpha_2 = .500$.
+This simulation included conditions with no selection at the $\alpha_1 = .025$ level ($\lambda_1 = 1.00$), moderate selection ($\lambda_1 = 0.50$), or strong selection ($\lambda_1 = 0.20$).
+We crossed these values with two settings for selection at the $\alpha_2 = .50$ level, either taking $\lambda_2 = \lambda_1$ so that a single step model would be correctly specified or taking $\lambda_2 = \lambda_1 / 2$ so that only the two-step model would be correctly specified.
+Apart from the selection parameters, the third simulation used the same parameter values as the bootstrap simulations. 
 
 ```{r sim-design, tab.cap="Simulation design parameters"}
 library(kableExtra)
@@ -54,28 +71,39 @@ library(tidyverse)
 
 dat <- tibble(
   Parameter = c(
+    "Selection process",
+    "Selection parameters ($\\lambda_1, \\lambda_2$)",
     "Overall average SMD ($\\mu$)",
     "Between-study heterogeneity ($\\tau_B$)",
     "Heterogeneity ratio ($\\omega^2 / \\tau^2$)",
     "Average correlation between outcomes ($\\rho$)",
-    "Selection parameters ($\\lambda_1, \\lambda_2$)",
     "Number of observed studies ($J$)"
   ),
   `Full Simulation` = c(
+    "beta function",
+    "(0.02, 0.90), (0.10, 0.90), (0.20, 0.90), (0.50, 0.90), (1.00, 1.00)",
     "0.0, 0.2, 0.4, 0.8",
     "0.05, 0.15, 0.30, 0.45",
     "0.0, 0.5",
     "0.40, 0.80",
-    "(0.02, 0.90), (0.10, 0.90), (0.20, 0.90), (0.50, 0.90), (1.00, 1.00)",
     "15, 30, 60, 90"
   ),
   `Bootstrap Simulation` = c(
+    "beta function",
+    "(0.20, 0.90), (0.50, 0.90), (1.00, 1.00)",
     "0.0, 0.2, 0.4, 0.8",
     "0.05, 0.30",
     "0.0, 0.5",
     "0.80",
-    #"(d1 = 0.20, d2 = 0.90), (d1 = 0.50, d2 = 0.90), (d1 = 1.00, d2 = 1.00)",
-    "(0.20, 0.90), (0.50, 0.90), (1.00, 1.00)",
+    "15, 30, 60"
+  ),
+  `Mis-specification Simulation` = c(
+    "step function ($\\alpha_1 = .025, \\alpha_2 = .50$)",
+    "(0.20, 0.20), (0.20, 0.10), (0.50, 0.50), (0.50, 0.25), (1.00, 1.00), (1.00, 0.50)",
+    "0.0, 0.2, 0.4, 0.8",
+    "0.05, 0.30",
+    "0.0, 0.5",
+    "0.80",
     "15, 30, 60"
   )
 )
@@ -87,9 +115,9 @@ kable(
   escape = FALSE,
   position = "tb"
 ) |>
-  kable_styling() |>
-  column_spec(1, width = "2.5in") |>
-  column_spec(2:3, width = "1.75in")
+  kable_styling(font_size = 9) |>
+  column_spec(1, width = "2.0in") |>
+  column_spec(2:4, width = "1.4in")
   
 ```
 
@@ -99,17 +127,17 @@ Within-study heterogeneity was specified relative to between-study heterogeneity
 
 To assess the impact of working model misspecification, we manipulated the average within-study correlation $\rho$ across two levels: 0.80 (the default used in RVE software and correctly specified when $\rho = 0.80$) and 0.40 (inducing misspecification in the CHE-ISCW and PET-PEESE working models).
 
-Selective reporting was modeled as the probability of selecting non-affirmative results based on the parameters of the beta function. We considered five levels of selective reporting, including no selection ($\lambda_1 = 1.00, \lambda_2 = 1.00$), moderate selection ($\lambda_1 = 0.50, \lambda_2 = 0.90$), strong selection ($\lambda_1 = 0.20, \lambda_2 = 0.90$), very strong selection ($\lambda_1 = 0.10, \lambda_2 = 0.90$), and extreme selection ($\lambda_1 = 0.02, \lambda_2 = 0.90$).
-
 We varied the number of observed studies ($J$) from 15 to 90, covering the typical size of meta-analyses in psychology and education [@tipton2019current; @Wu2026what].
-We simulated primary study sample sizes based on the empirical distribution in the What Works Clearinghouse database. The sample sizes in the database ranged from 37 to 2,295 with a median of 211, and the number of effect sizes ranged from 1 to 48 with a median of 3.^[
-Prior work [@pustejovsky2025step] included a condition in which the primary study sample sizes were divided by three to represent smaller studies, such as those in psychology lab settings. However, the simulation results for this condition were similar to those from the empirical distribution condition, so we have omitted it from the current simulations.]
+We simulated primary study sample sizes based on the empirical distribution in the What Works Clearinghouse database. The sample sizes in the database ranged from 37 to 2,295 with a median of 211, and the number of effect sizes ranged from 1 to 48 with a median of 3.
+<!-- [^sample-size-conditions] -->
+
+<!-- [^sample-size-conditions]: Prior work [@pustejovsky2025step] included a condition in which the primary study sample sizes were divided by three to represent smaller studies, such as those in psychology lab settings. However, the simulation results for this condition were similar to those from the empirical distribution condition, so we have omitted it from the current simulations.] -->
 
 ## Performance criteria
 
 We evaluated each method’s performance in terms of convergence rates, bias, root mean-squared error (RMSE), 95% confidence interval coverage, and confidence interval width for the overall effect size $\mu$. Bias reflects systematic deviation from the true parameter value, while RMSE captures both bias and sampling variability.
 For confidence intervals based on cluster-robust variance estimation, we defined coverage as the proportion of intervals that contained the true parameter value. For bootstrap intervals, we used $B = 399$ replicates per simulation due to computational limits---fewer than ideal for applied use. To estimate practical coverage rates, we followed an approach similar to @boos2000montecarlo: we calculated coverage for smaller subsamples ($B = 49, 99, 199, 299$) randomly selected without replacement from the full set of $B = 399$ bootstraps, fit a regression of coverage on $1/B$, and used the intercept to extrapolate expected coverage for $B = 1999$.
-This extrapolation technique was previously evaluated and implemented [@pustejovsky2025step, see Online Appendix C.3 for further details and demonstration of its performance].
+This extrapolation technique was previously evaluated and implemented [@pustejovsky2025step]; see Online Appendix C.3 for further details and demonstration of its performance.
 
 ## Open Practices
 
