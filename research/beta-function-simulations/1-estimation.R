@@ -51,7 +51,6 @@ estimate_step_models <- function(
         data = dat,
         yi = d,
         sei = sd_d,
-        pi = p_onesided,
         cluster = studyid,
         selection_type = selection_type,
         steps = steps,
@@ -66,7 +65,8 @@ estimate_step_models <- function(
         bootstrap = bootstrap,
         CI_type = CI_type,
         R = R,
-        retry_bootstrap = retry_bootstrap
+        retry_bootstrap = retry_bootstrap,
+        valence_check = FALSE
     ),
     error = function(e) error_res
   )

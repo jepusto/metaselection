@@ -63,6 +63,7 @@ bootstrap_conditions <-
   )
 
 step_factors <- c(bootstrap_factors, list(delta_ratio = c(0.5, 1)))
+step_factors$delta_1 <- c(0.1, 0.2, 0.5, 1.0)
 
 step_conditions <- 
   expand_grid(!!!step_factors) %>%
@@ -73,7 +74,11 @@ step_conditions <-
     summarize_performance = FALSE,
     censor_fun = "step",
     delta_2 = delta_ratio * delta_1
+  ) %>%
+  filter(
+    delta_1 < 1 | delta_2 < 1
   )
+
 
 all_params <- 
   bind_rows(design_conditions, bootstrap_conditions, step_conditions) |>
@@ -88,6 +93,6 @@ all_params <-
 saveRDS(all_params, file = "research/beta-function-simulations/simulation_parameters.rds")
 
 all_params %>% 
-  filter(censor_fun == "step", batch > 60L, batch <= 80L) %>%
+  filter(censor_fun == "step", batch > 0L, batch <= 20L) %>%
   select(row) %>%
   write_csv(file = "research/beta-function-simulations/batches-to-run.csv", col_names = FALSE)

@@ -61,7 +61,7 @@ All parameter values were crossed for a total of $4 \times 4 \times 2 \times 2 \
 The second simulation focused the performance of bootstrap confidence intervals. Due to the computational burden, we limited the design to a smaller subset of $4 \times 2 \times 2 \times 1 \times 3 \times 3 = `r formatC(4 * 2 * 2 * 1 * 3 * 3, big.mark = ",")`$ conditions, focusing on smaller meta-analyses and reducing values for factors where results were stable (e.g., $\tau = 0.15$)
 
 The third simulation focused on settings in which the beta function model was mis-specified and effect size estimates were selected based on a step function with steps at $\alpha_1 = .025$ and $\alpha_2 = .500$.
-This simulation included conditions with no selection at the $\alpha_1 = .025$ level ($\lambda_1 = 1.00$), moderate selection ($\lambda_1 = 0.50$), or strong selection ($\lambda_1 = 0.20$).
+This simulation included conditions with no selection at the $\alpha_1 = .025$ level ($\lambda_1 = 1.00$), moderate selection ($\lambda_1 = 0.50$), strong selection ($\lambda_1 = 0.20$), or very strong selection ($\lambda_1 = 0.10$).
 We crossed these values with two settings for selection at the $\alpha_2 = .50$ level, either taking $\lambda_2 = \lambda_1$ so that a single step model would be correctly specified or taking $\lambda_2 = \lambda_1 / 2$ so that only the two-step model would be correctly specified.
 Apart from the selection parameters, the third simulation used the same parameter values as the bootstrap simulations. 
 
@@ -99,7 +99,7 @@ dat <- tibble(
   ),
   `Mis-specification Simulation` = c(
     "step function ($\\alpha_1 = .025, \\alpha_2 = .50$)",
-    "(0.20, 0.20), (0.20, 0.10), (0.50, 0.50), (0.50, 0.25), (1.00, 1.00), (1.00, 0.50)",
+    "(0.10, 0.10), (0.10, 0.05), (0.20, 0.20), (0.20, 0.10), (0.50, 0.50), (0.50, 0.25), (1.00, 1.00), (1.00, 0.50)",
     "0.0, 0.2, 0.4, 0.8",
     "0.05, 0.30",
     "0.0, 0.5",
